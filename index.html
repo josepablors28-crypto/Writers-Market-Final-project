@@ -8,8 +8,8 @@
 <meta name="description" content="A stock market for stories where the only currency is reading and writing: read to earn tokens, buy into a continuation, and write the next line by hand.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@400;500;600&family=Caveat:wght@500;700&family=Courier+Prime&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=9">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@400;500;600&family=Caveat:wght@500;700&family=Courier+Prime&family=IBM+Plex+Mono:wght@400;500;600;700&family=Libre+Franklin:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=12">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -17,6 +17,8 @@
 <div class="ticker" aria-label="Live story prices" role="region">
   <div class="ticker-track" id="ticker"></div>
 </div>
+
+<div class="mkt-status" id="mkt-status" aria-label="Market status"></div>
 
 <header class="top">
   <a class="brand" href="#market" aria-label="Writers Market home">
@@ -44,7 +46,7 @@
         <p class="hero-meta"><span id="hero-count">0</span> lines written by hand · <span id="hero-time">0 min</span> of reading recorded in this browser</p>
       </div>
       <figure class="hero-fig" aria-label="Market index over time">
-        <figcaption><span>Market index · last 7 days</span><strong id="index-val">0</strong><em id="index-chg"></em><span class="idx-note">The sum of every story's price. <a href="#rules">How prices are set</a></span></figcaption>
+        <figcaption><span>WMX Composite · 7 days</span><strong id="index-val">0</strong><em id="index-chg"></em><span class="idx-note">The sum of every story's price. <a href="#rules">How prices are set</a></span></figcaption>
         <svg id="index-spark" viewBox="0 0 300 120" preserveAspectRatio="none" role="img" aria-label="Line chart of the market index"></svg>
       </figure>
     </div>
@@ -180,6 +182,6 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>

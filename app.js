@@ -208,13 +208,15 @@ function lastActive(id) {
 const fading = id => (Date.now() - lastActive(id)) / DAY > 3;
 function history(id) { const now = Date.now(); return Array.from({ length: 25 }, (_, i) => priceAt(id, now - 7 * DAY + i * 7 * DAY / 24)); }
 const change = id => { const h = history(id); return h[h.length - 1] - h[0]; };
-function spark(svg, pts, w = 300, h = 60) {
+function spark(svg, pts, w = 300, h = 60, area) {
   const lo = Math.min(...pts), hi = Math.max(...pts), span = hi - lo || 1;
   const xy = pts.map((v, i) => [i / (pts.length - 1) * w, h - 4 - (v - lo) / span * (h - 8)]);
-  const col = pts[pts.length - 1] >= pts[0] ? "var(--care)" : "var(--down)";
+  const upc = pts[pts.length - 1] >= pts[0], col = upc ? "var(--up)" : "var(--dn)", gid = "g" + Math.random().toString(36).slice(2, 7);
   svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
-  svg.innerHTML = `<polyline points="${xy.map(p => p.map(n => n.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
+  const line = xy.map(p => p.map(n => n.toFixed(1)).join(",")).join(" ");
+  svg.innerHTML = (area ? `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".35"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><polygon points="0,${h} ${line} ${w},${h}" fill="url(#${gid})"/>` : "") + `<polyline points="${xy.map(p => p.map(n => n.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
 }
+const sym = s => s.daily ? "1ST" : s.own ? "U" + s.title.replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() : s.id.slice(0, 4).toUpperCase();
 const arrow = c => `<span class="chg ${c >= 0 ? "up" : "dn"}">${c >= 0 ? "▲" : "▼"} ${fmt(Math.abs(c))}</span>`;
 
 // ---------- paying writers ----------
@@ -233,7 +235,7 @@ function pay(who, n) {
 // ---------- market page ----------
 let filter = "All", sortBy = "price";
 function renderTicker() {
-  const items = allStories().map(s => { const c = change(s.id); return `<span class="tk"><b>${esc(s.title.toUpperCase())}</b> ${fmt(price(s.id))} <span class="${c >= 0 ? "up" : "dn"}">${c >= 0 ? "▲" : "▼"} ${fmt(Math.abs(c))}</span></span>`; }).join("");
+  const items = allStories().map(s => { const c = change(s.id); return `<span class="tk"><b>${esc(sym(s))}</b> <i>${esc(s.title)}</i> ${fmt(price(s.id))} <span class="${c >= 0 ? "up" : "dn"}">${c >= 0 ? "▲" : "▼"} ${fmt(Math.abs(c))}</span></span>`; }).join("");
   $("#ticker").innerHTML = items + items;
 }
 function renderMarket() {
@@ -246,7 +248,7 @@ function renderMarket() {
   $("#board").innerHTML = list.length ? list.map(s => {
     const c = change(s.id), ls = allLines(s.id), roots = ls.filter(l => !l.parent).length;
     return `<a class="card${fading(s.id) ? " fading" : ""}${s.own ? " own" : ""}" href="#s-${s.id}">
-      <div class="row"><span class="genre">${esc(s.genre)}${s.own ? " · yours" : ""}</span>${arrow(c)}</div>
+      <div class="row"><span class="genre"><b class="sym">${esc(sym(s))}</b>${esc(s.genre)}${s.own ? " · yours" : ""}</span>${arrow(c)}</div>
       <div class="row"><h3>${esc(s.title)}</h3><span class="price">${fmt(price(s.id))}</span></div>
       <span class="by">${esc(s.author)} · ${s.year}</span>
       <svg class="spark" data-id="${s.id}" preserveAspectRatio="none" aria-hidden="true"></svg>
@@ -262,7 +264,7 @@ function renderMarket() {
   $("#index-val").textContent = fmt(iv);
   $("#index-chg").textContent = `${ic >= 0 ? "▲" : "▼"} ${fmt(Math.abs(ic))}`;
   $("#index-chg").className = ic >= 0 ? "up" : "dn";
-  spark($("#index-spark"), idx, 300, 120);
+  spark($("#index-spark"), idx, 300, 120, true);
   $("#hero-count").textContent = ids.reduce((a, id) => a + allLines(id).length, 0);
   $("#hero-time").textContent = `${Math.round(Object.values(S.dwell).reduce((a, b) => a + b, 0) / 60000)} min`;
   // writers' earnings
@@ -325,7 +327,7 @@ function renderStory(id) {
         <p>${fading(id) ? "Fading: nobody has read or written here in days." : "Active recently."} ${allLines(id).length} lines across all branches. <a href="#rules">How prices are set</a></p></div>
       <div class="panel"><h2>Reading here</h2><p id="sp-dwell"></p></div>
     </aside>`;
-  spark($("#sp-spark"), history(id));
+  spark($("#sp-spark"), history(id), 300, 60, true);
   updateDwell();
   renderDesk();
 }
@@ -1097,6 +1099,14 @@ $("#reset").addEventListener("click", () => {
   else { b.dataset.armed = 1; b.textContent = "Click again to erase your stories, lines, drafts and tokens"; setTimeout(() => { delete b.dataset.armed; b.textContent = "Reset this browser's market"; }, 4000); }
 });
 
+function renderStatus() {
+  const el = $("#mkt-status"); if (!el) return;
+  const ids = allStories().map(s => s.id), iv = ids.reduce((a, id) => a + price(id), 0);
+  const ups = ids.filter(id => change(id) >= 0).length;
+  el.innerHTML = `<span class="live"><i></i>Market open</span><span>Reading never closes</span><span>WMX Composite <b>${fmt(iv)}</b></span><span>Advancers <b class="up">${ups}</b> · Decliners <b class="dn">${ids.length - ups}</b></span><span class="clock">${new Date().toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" })}</span>`;
+}
+setInterval(renderStatus, 1000);
+renderStatus();
 renderTicker();
 route();
 renderHud();

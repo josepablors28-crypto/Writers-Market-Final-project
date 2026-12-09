@@ -1,5 +1,5 @@
 /* VOICE: literary, slow, a little wry about markets
-   IDEA: the market page of a newspaper crossed with a manuscript
+   IDEA: a Wall Street trading floor where the securities are stories (navy terminal, gold accents, green/red tape)
    PICTURE: the listing board and the writing desk, with live replays of handwriting
    COLOUR/TYPE: beige paper, warm ink, vermilion for rising prices, ink blue for links; Cormorant Garamond, EB Garamond, Jost
    LAYOUT: ticker band, hero with the care index, listing grid; story page reads top to bottom */
@@ -504,3 +504,110 @@ select{font:15px "Jost",sans-serif;color:var(--ink);background:var(--paper);bord
 .mp-vol input{accent-color:var(--care)}
 @media(max-width:600px){.music{left:12px;bottom:16px}.music-panel{width:min(260px,calc(100vw - 24px))}.music-btn span:last-child{display:none}.music-btn{padding:0 14px}}
 a.btn{text-decoration:none}
+
+
+/* =========================================================
+   WALL STREET THEME: navy terminal, gold accents, green/red tape
+   ========================================================= */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;
+  --bg:#0a1426;--paper:#101f38;--panel2:#0d1a30;--ink:#e8edf6;--mute:#8ea0bd;--line:#1f3458;
+  --care:#d9ad4f;--gold:#d9ad4f;--gold2:#f0cd7c;--pen:#7fb0ff;--down:#ff5468;
+  --up:#22c983;--dn:#ff5468;--band:#050b17;--band-ink:#e8edf6;
+  --c-ink:#e8edf6;--c-care:#f0b45a;--c-pen:#8ab8ff;--c-moss:#7fd99a;--c-plum:#e7a0dc}
+body{background:radial-gradient(1200px 600px at 80% -10%,#15305a 0%,transparent 60%),linear-gradient(#0a1426,#081122);background-attachment:fixed}
+.ui,.nav,.brand,.board-head p,.meta,.btn,.chip,.foot,.back,.hero-meta,figcaption,.genre,.t-verdict,.hud,.music,.toast{font-family:"Libre Franklin",system-ui,sans-serif}
+.price,.chg,.ticker,.hero-fig strong,.hero-fig em,#hud-n,.mkt-status,.sym,.count,.lv b,#lv-tok{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.dn{color:var(--dn)}
+
+/* status strip + tape */
+.mkt-status{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center;padding:7px max(5vw,16px);background:#030812;border-bottom:1px solid var(--line);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.mkt-status b{color:var(--ink);font-weight:600}.mkt-status b.up{color:var(--up)}.mkt-status b.dn{color:var(--dn)}
+.mkt-status .live{display:inline-flex;align-items:center;gap:7px;color:var(--up);font-weight:700}
+.mkt-status .live i{width:8px;height:8px;border-radius:50%;background:var(--up);box-shadow:0 0 0 0 rgba(34,201,131,.7);animation:pulse 1.8s infinite}
+.mkt-status .clock{margin-left:auto;color:var(--gold2)}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(34,201,131,0)}100%{box-shadow:0 0 0 0 rgba(34,201,131,0)}}
+.ticker{background:var(--band);border-bottom:1px solid #1a2c4c;font-size:13.5px;font-weight:500}
+.ticker-track{padding:8px 0;gap:30px}
+.tk b{color:var(--gold2);font-weight:700}.tk i{font-style:normal;color:#9fb0cc;font-family:"Libre Franklin",sans-serif;font-size:12.5px}
+.tk .up{color:var(--up)}.tk .dn{color:var(--dn)}
+@media(max-width:600px){.mkt-status{font-size:10.5px;gap:2px 12px}.mkt-status span:nth-child(2),.mkt-status span:nth-child(4){display:none}.tk i{display:none}}
+
+/* header */
+.top{background:rgba(6,13,27,.75);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:9}
+.brand{font-family:"Cormorant Garamond",serif;font-size:24px;letter-spacing:.01em}
+.brand-mark{background:linear-gradient(145deg,var(--gold2),#a87b25);color:#0a1426;border-radius:8px;font-weight:700}
+.nav a{color:#c4d0e4;font-family:"Libre Franklin",sans-serif;font-size:14px;letter-spacing:.02em}
+.nav a:hover{color:var(--ink);background:#13264a}
+.nav a[aria-current=page]{background:transparent;color:var(--gold2);box-shadow:inset 0 -2px 0 var(--gold)}
+@media(max-width:760px){.top{position:static}}
+
+/* hero */
+.hero h1{color:#f3f6fb}
+.hero h1::after{content:"";display:block;width:90px;height:3px;background:var(--gold);margin-top:18px}
+.hero-fig{background:linear-gradient(180deg,#0f2142,#0b1830);border:1px solid #26406b;border-radius:6px;position:relative;box-shadow:0 30px 60px -30px rgba(0,0,0,.8)}
+.hero-fig::before{content:"LIVE";position:absolute;top:14px;right:16px;font:700 11px "IBM Plex Mono",monospace;letter-spacing:.12em;color:var(--up);border:1px solid var(--up);border-radius:3px;padding:2px 6px}
+.hero-fig figcaption>span:first-child{text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:var(--gold2)}
+.hero-fig strong{color:#fff;font-weight:600}
+#index-spark{background:repeating-linear-gradient(0deg,transparent 0 51px,rgba(127,160,210,.1) 51px 52px),repeating-linear-gradient(90deg,transparent 0 59px,rgba(127,160,210,.07) 59px 60px);border-bottom:1px solid #26406b}
+.lede{color:#a9b7cf}
+
+/* board */
+.board-head{border-top:2px solid var(--gold)}
+.board-head h2{text-transform:uppercase;letter-spacing:.08em;font:700 18px "Libre Franklin",sans-serif;color:var(--gold2)}
+.card{background:linear-gradient(180deg,#112443,#0e1d37);border:1px solid #213a62;border-radius:6px}
+.card:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 16px 30px -18px rgba(0,0,0,.9)}
+.card h3{color:#f3f6fb}
+.card .price{color:#fff;font-weight:600}
+.genre{color:var(--gold2)!important}
+.sym{display:inline-block;margin-right:8px;padding:1px 6px;border-radius:3px;background:#1b3360;color:#fff;font-size:11.5px;letter-spacing:.06em}
+.chg{padding:2px 7px;border-radius:4px;font-weight:600;font-size:13px}
+.chg.up{background:rgba(34,201,131,.14)}.chg.dn{background:rgba(255,84,104,.14)}
+.chip.up{color:var(--up)}.chip.dn{color:var(--dn)}
+.card.fading{border-style:dashed}
+.fchip{background:#0f1f3b!important;border-color:#26406b!important;color:#c4d0e4!important}
+.fchip[aria-pressed=true]{background:var(--gold)!important;color:#0a1426!important;border-color:var(--gold)!important}
+select{background:#0f1f3b;color:var(--ink);border:1px solid #26406b}
+.earners li{border-color:var(--line)!important}
+.earners li.me{color:var(--gold2)}
+
+/* buttons */
+.btn{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#0a1426;border-radius:6px;font-weight:700;letter-spacing:.02em}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid #2c4877}
+.btn:disabled{opacity:.45}
+
+/* panels, story, prose */
+.panel,.passage,.hero-fig,.g-card,.daily,.desk,.draft,.t-opt,.mp-layers button{border-color:#213a62}
+.panel,.g-card,.draft{background:#0f1f3b}
+.passage{background:#0f1f3b;border-left-color:var(--gold)}
+.daily{background:linear-gradient(90deg,#132a50,#0f1f3b);border-top-color:var(--gold)}
+.daily blockquote::before,.daily blockquote::after{color:var(--gold)}
+.count{background:var(--gold);color:#0a1426}
+.pill input:checked+span{background:var(--gold);color:#0a1426;border-color:var(--gold)}
+.t-opt{background:#0b1830}
+.t-opt.right{border-color:var(--up);background:rgba(34,201,131,.14)}.t-opt.right::before{color:var(--up)}
+.t-opt.wrong{border-color:var(--dn);background:rgba(255,84,104,.12)}.t-opt.wrong::before{color:var(--dn)}
+.t-verdict.ok{color:var(--up)}.t-verdict.no{color:var(--dn)}
+.t-dot.ok::after{background:var(--up)}
+textarea,input[type=text],input:not([type]),#w-who,#w-title{background:#0b1830;color:var(--ink);border-color:#2c4877}
+.checks li.ok::before{color:var(--up)}
+
+/* HUD, toast, music: terminal widgets */
+.hud{background:#050b17;color:var(--ink);border:1px solid #2c4877;border-radius:8px}
+.hud-coin{background:linear-gradient(145deg,var(--gold2),#a87b25);color:#0a1426}
+.hud-track i{background:var(--up)}
+.hud.neg .hud-coin{background:var(--dn)}
+.hud-float{color:var(--up)}.hud-float.neg{color:var(--dn)}
+.toast{background:#050b17;color:var(--ink);border:1px solid var(--gold)}
+.music-btn{background:#050b17;color:var(--ink);border:1px solid #2c4877}
+.eq i{background:var(--up)}
+.music-panel{background:#0d1a30;border-color:#2c4877}
+.mp-layers button{background:#0b1830}
+.mp-layers button[aria-pressed=true]{border-color:var(--gold);background:rgba(217,173,79,.14)}
+.foot{border-top:1px solid var(--line);color:var(--mute)}
+.earners-wrap{border-top-color:var(--gold)}.earners-wrap h2{color:var(--gold2)}
+/* the notebook stays paper and ink */
+.spread{--ink:#2a2118;--mute:#6e604c;--line:#d6c8ae;--bg:#f7f0e2;--paper:#f7f0e2;--c-ink:#2a2118;--c-care:#d23a1f;--c-pen:#2147c9;--c-moss:#2f6b3a;--c-plum:#7a2f6b;color:#2a2118}
+.spread textarea,.spread input,.spread select{background:transparent;color:#2a2118;border-color:#cdbb98}
+.spread .btn{background:#2a2118;color:#f7f0e2}.spread .btn.ghost{background:transparent;color:#2a2118;border-color:#cdbb98}
+.spread #w-title,.spread #w-who,.spread #w-text{background:transparent;color:#2a2118}
