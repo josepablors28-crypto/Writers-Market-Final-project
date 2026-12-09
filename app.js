@@ -60,6 +60,7 @@ const STORIES = [
     why: "Shakespeare's sonnet ends by claiming that the poem itself will keep its subject alive. Four hundred years of readers have proved him right.",
     src: "https://www.gutenberg.org/ebooks/search/?query=Shakespeare+sonnets" }
 ];
+const GCOL = { Fiction: "#ff7a59", Mystery: "#2ec4b6", "Sci-fi": "#9b8cff", Horror: "#ff4d6d", Fantasy: "#e36bd6", Adventure: "#ffb347", Romance: "#ff8fab", Poetry: "#7bd389", "Daily line": "#f0cd7c" };
 const GENRES = ["Fiction", "Mystery", "Sci-fi", "Horror", "Fantasy", "Adventure", "Romance", "Poetry"];
 
 // Sample lines written for this project. k = key, p = parent (null = continues the opening), votes to start with.
@@ -257,13 +258,13 @@ function renderTicker() {
 function renderMarket() {
   renderDaily(); renderOfDay();
   const chips = ["All", "Daily line", ...GENRES, "Reader-published"];
-  $("#filters").innerHTML = chips.map(g => `<button type="button" class="fchip" data-genre="${esc(g)}" aria-pressed="${filter === g}">${esc(g)}</button>`).join("");
+  $("#filters").innerHTML = chips.map(g => `<button type="button" class="fchip" data-genre="${esc(g)}" aria-pressed="${filter === g}" style="--g:${GCOL[g] || "#d9ad4f"}">${GCOL[g] ? '<i class="dot"></i>' : ""}${esc(g)}</button>`).join("");
   let list = inPrint().filter(s => filter === "All" || (filter === "Reader-published" ? s.own : s.genre === filter));
   const key = { price: s => -price(s.id), rising: s => -change(s.id), lines: s => -allLines(s.id).length, recent: s => -lastActive(s.id), oldest: s => s.year }[sortBy];
   list.sort((a, b) => key(a) - key(b));
   $("#board").innerHTML = list.length ? list.map(s => {
     const c = change(s.id), ls = allLines(s.id), roots = ls.filter(l => !l.parent).length;
-    return `<a class="card${fading(s.id) ? " fading" : ""}${s.own ? " own" : ""}" href="#s-${s.id}">
+    return `<a class="card${fading(s.id) ? " fading" : ""}${s.own ? " own" : ""}" href="#s-${s.id}" style="--g:${GCOL[s.genre] || "#d9ad4f"}">
       <div class="row"><span class="genre"><b class="sym">${esc(sym(s))}</b>${esc(s.genre)}${s.own ? " · yours" : ""}</span>${arrow(c)}</div>
       <div class="row"><h3>${esc(s.title)}</h3><span class="price">${fmt(price(s.id))}</span></div>
       <span class="by">${esc(s.author)} · ${s.year}</span>
@@ -779,7 +780,7 @@ const dailyStories = () => [...new Set([dayKey(), ...Object.keys(S.lines).filter
 function renderDaily() {
   const s = dailyStory(dayKey()), done = S.dailyBonus && S.dailyBonus[s.id];
   const n = (S.lines[s.id] || []).length;
-  $("#daily").innerHTML = `${cameo(s.a, "sm")}
+  $("#daily").innerHTML = `<svg class="deco raven" viewBox="0 0 120 90" aria-hidden="true"><path d="M8 50 C14 34 32 26 50 28 L66 20 C74 14 84 14 90 20 L104 24 L92 28 C94 40 88 54 74 60 L60 64 L46 84 L44 66 L30 82 L32 64 C20 62 10 58 8 50 Z" fill="#0d0a12"/><circle cx="84" cy="22" r="2" fill="#f0cd7c"/><path d="M40 66 L36 74 M52 64 L52 74" stroke="#0d0a12" stroke-width="3"/></svg>${cameo(s.a, "sm")}
     <div class="daily-text"><p class="genre">First line of the day</p>
       <blockquote>${esc(s.text)}</blockquote><p class="daily-by">${esc(s.author)}, <em>${esc(s.work)}</em>, ${s.year}</p>
       <p class="daily-meta">${done ? "✓ Written. A new line at midnight." : `<strong>+${DAILY_BONUS} bonus</strong> for the next line. New line at midnight.`}${n ? ` · ${n} line${n === 1 ? "" : "s"} written here` : ""}</p></div>

@@ -787,3 +787,54 @@ button.bk.out{transform:translateY(-22px) scale(1.04);filter:brightness(1.3);z-i
 .lshelf .plate{position:static!important;transform:none!important}
 .bk span{font-size:var(--fs,12px)!important}
 @media(max-width:600px){.lshelf .srow{height:160px}}
+
+/* =========================================================
+   COLOR & CHARACTERS
+   ========================================================= */
+.hero{position:relative;isolation:isolate;margin:0 calc(50% - 50vw);padding:clamp(40px,6vw,80px) max(5vw,16px) clamp(170px,18vw,250px);grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;overflow:hidden}
+.hero>.hero-text,.hero>.hero-fig{position:relative;z-index:1}
+.hero-text{max-width:600px;justify-self:end;width:100%}
+.hero-fig{max-width:560px;width:100%}
+.hero-art{position:absolute;inset:0;z-index:0}
+.hero-art svg{width:100%;height:100%;display:block}
+.hero h1{color:#fff;text-shadow:0 2px 30px rgba(10,10,40,.5)}
+.hero .lede{color:#e9e3f5}
+.hero .hero-meta{color:#d6c9e8}
+.hero-fig{background:rgba(9,16,38,.55)!important;backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14)!important;border-top:3px double var(--gold)!important;padding:18px 20px 10px!important;border-radius:4px!important}
+.hero-fig::before{right:14px}
+.blades{transform-box:fill-box;transform-origin:center;animation:spin 14s linear infinite}.blades.slow{animation-duration:20s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rider{animation:trot 1.1s ease-in-out infinite alternate}.rider.r2{animation-duration:.9s}
+@keyframes trot{to{translate:0 -3px}}
+.birds{animation:fly 22s linear infinite}
+@keyframes fly{from{translate:-40px 0}to{translate:160px -30px}}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding-bottom:200px}.hero-text{justify-self:start}}
+
+/* genre colour */
+.card{border-top:4px solid var(--g)!important}
+.card .genre{color:var(--g)!important}
+.card .sym{background:color-mix(in srgb,var(--g) 30%,#0b1526);color:#fff}
+.card:hover{background:color-mix(in srgb,var(--g) 9%,#0b1526)!important}
+.fchip .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--g);margin-right:7px}
+.fchip[aria-pressed=true]{background:var(--g)!important;border-color:var(--g)!important;color:#0a1426!important}
+.fchip[aria-pressed=true] .dot{background:#0a1426}
+
+/* daily, book & quote get colour */
+.daily{position:relative;padding:24px 22px!important;margin-top:28px!important;background:linear-gradient(100deg,rgba(240,205,124,.16),rgba(240,205,124,.02) 70%)!important;border-top:3px solid #f0cd7c!important}
+.raven{position:absolute;right:18px;top:-50px;width:96px;height:auto}
+.od-book{background:linear-gradient(160deg,rgba(255,122,89,.18),rgba(255,122,89,.03))!important;padding-left:22px!important;border-top:3px solid #ff7a59!important}
+.od-quote{background:linear-gradient(160deg,rgba(155,140,255,.2),rgba(155,140,255,.03))!important;border-top:3px solid #9b8cff!important;border-left:0!important}
+.od-book .od-k{color:#ffab91}.od-quote .od-k{color:#c3b9ff}
+.od-quote blockquote::before{color:#9b8cff}
+.of-day{gap:14px!important;border-bottom:0!important}
+.board-head{position:relative}
+.deco.whale{position:absolute;right:0;bottom:4px;width:180px;height:auto;opacity:.95}
+.earners-wrap{position:relative}
+.deco.rabbit{position:absolute;right:0;top:-38px;width:70px;height:auto}
+@media(max-width:600px){.deco.whale{width:120px}.raven{width:64px;top:-34px}}
+.hero h1{font-size:clamp(36px,4.6vw,60px)}
+.hero-text{max-width:640px}
+.hero{padding-bottom:clamp(190px,19vw,260px)}
+.hero{background:#0b1a3a}
+#index-spark{height:clamp(110px,12vw,160px)!important}
+@media(max-width:760px){.hero{padding-bottom:150px}}
