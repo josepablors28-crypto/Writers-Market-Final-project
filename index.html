@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@400;500;600&family=Caveat:wght@500;700&family=Courier+Prime&family=IBM+Plex+Mono:wght@400;500;600;700&family=Libre+Franklin:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=15">
+<link rel="stylesheet" href="styles.css?v=20">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -43,7 +43,7 @@
     <div class="hero">
       <div class="hero-text">
         <h1>An exchange where the only currency is reading and writing.</h1>
-        <p class="lede">Every story here trades like a stock. Read to earn tokens, spend them on the continuations you believe in, write what comes next by hand, and get paid when others read you.</p>
+        <p class="lede">Read to earn. Buy the lines you believe in. Write what comes next, by hand.</p>
         <p class="hero-meta"><span id="hero-count">0</span> lines written by hand · <span id="hero-time">0 min</span> of reading recorded in this browser</p>
       </div>
       <figure class="hero-fig" aria-label="Market index over time">
@@ -55,7 +55,7 @@
     <div class="of-day" id="of-day"></div>
     <div class="board-head">
       <h2>Listings</h2>
-      <p>Each listing opens from a public-domain passage, or from a reader's own story, and branches as people continue it.</p>
+      
     </div>
     <div class="controls">
       <div class="filters" id="filters" role="group" aria-label="Filter by genre"></div>
@@ -64,7 +64,7 @@
     <div class="board" id="board"></div>
     <section class="earners-wrap" aria-labelledby="earners-h">
       <h2 id="earners-h">Writers paid the most</h2>
-      <p>Writers earn 5 tokens every time someone buys their line, and 0.10 tokens for every minute someone reads their words.</p>
+      <p>5 tokens per purchase. 0.10 per minute read.</p>
       <ol class="earners" id="earners"></ol>
     </section>
   </section>
@@ -73,7 +73,7 @@
   <section class="view" id="view-library" hidden>
     <div class="prose narrow">
       <h1>The Library</h1>
-      <p class="lede">Every story here ends in one of three ways. When an ending wins 3 votes, the <strong>closing bell</strong> rings and that branch is printed as a book. When a story reaches the end of its <strong>term</strong>, its most-voted path becomes the official edition. And a story nobody reads for a week goes <strong>out of print</strong> until someone revives it.</p>
+      <p class="lede">Finished stories, shelved. Click a spine.</p>
     </div>
     <div id="lib-box"></div>
   </section>
@@ -99,7 +99,7 @@
   <section class="view" id="view-drafts" hidden>
     <div class="prose narrow">
       <h1>Drafts</h1>
-      <p class="lede">Unfinished lines and stories wait here, with their writing history kept, so the time you've already spent still counts.</p>
+      <p class="lede">Unfinished work, with its writing history kept.</p>
     </div>
     <ol class="drafts" id="drafts-list"></ol>
   </section>
@@ -108,7 +108,7 @@
   <section class="view" id="view-game" hidden>
     <div class="prose narrow">
       <h1>The word game</h1>
-      <p class="lede">Fill the blank with an adjective, the describing word that fits best and that nobody else would think of. Every word is rated on two scales, makes sense and creativity, and good words earn tokens. Win big and you get a line pass: one continuation in the market, free.</p>
+      <p class="lede">One adjective. Make it fit, make it surprise.</p>
     </div>
     <div id="game-box"></div>
     <details class="g-how"><summary>How words are rated</summary>
@@ -122,7 +122,7 @@
   <section class="view" id="view-trivia" hidden>
     <div class="prose narrow">
       <h1>Writer trivia</h1>
-      <p class="lede">Meet the writers behind the market. Eight questions a day, each about a different author. Every right answer pays 3 tokens, three in a row pays a bonus, and a perfect round wins a line pass.</p>
+      <p class="lede">Eight questions a day. 3 tokens each.</p>
     </div>
     <div id="trivia-box"></div>
   </section>
@@ -204,6 +204,6 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=13"></script>
+<script src="app.js?v=18"></script>
 </body>
 </html>

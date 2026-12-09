@@ -327,21 +327,21 @@ function renderStory(id) {
         ${own ? `<cite>${info(stats(s.hist, s.flag))} · <button type="button" class="linkish" data-replay="story">▶ Replay writing</button></cite>` : `<cite><a href="${s.src}" target="_blank" rel="noopener">Read the full work on Project Gutenberg ↗</a></cite>`}</blockquote>
       ${s.why ? `<p class="why-note">${esc(s.why)}</p>` : ""}
       ${storyBanner(id)}
-      ${own ? `<p class="perk">This is your story. You can follow any branch for free and write in it as much as you like. You earn ${AUTHOR_RATE.toFixed(2)} tokens for every minute someone reads it.</p>` : ""}
+      ${own ? `<p class="perk">Your story: every branch is free to follow.</p>` : ""}
 
       <h2 class="chain-h">Your path</h2>
       ${path.length ? `<ol class="chain" id="chain">${path.map((l, i) => lineHTML(l, i)).join("")}</ol>`
-        : `<p class="chain-sub">You haven't bought into this story yet. Pick a continuation below, or write the first line after the opening.</p>`}
+        : `<p class="chain-sub">Pick a line below, or write the first one.</p>`}
 
       <h2 class="chain-h">${kids.length ? `Continuations from here <span class="count">${kids.length}</span>` : "No continuations here yet"}</h2>
-      ${kids.length ? `<p class="chain-sub">${own ? "Follow any of them for free." : `Buying one costs ${BUY} tokens, which go to its writer. It gets your vote and joins your path, and then you can write after it.`}</p>
-      <div class="opts">${kids.map(l => optHTML(l, own)).join("")}</div>` : `<p class="chain-sub">Nobody has continued from this point. Yours would be the first line.</p>`}
+      ${kids.length ? `<p class="chain-sub">${own ? "Follow any for free." : `${BUY} tokens each, paid to the writer.`}</p>
+      <div class="opts">${kids.map(l => optHTML(l, own)).join("")}</div>` : `<p class="chain-sub">Nobody has continued here yet.</p>`}
 
       <div id="desk-slot"></div>
     </div>
     <aside>
       <div class="panel"><h2>Price</h2><span class="price" id="sp-price">${fmt(price(id))}</span> ${arrow(c)}<svg class="spark" id="sp-spark" preserveAspectRatio="none" aria-hidden="true"></svg>
-        <p>${fading(id) ? "Fading: nobody has read or written here in days." : "Active recently."} ${allLines(id).length} lines across all branches. <a href="#rules">How prices are set</a></p></div>
+        <p>${allLines(id).length} lines · ${fading(id) ? "fading" : "active"} · <a href="#rules">how prices work</a></p></div>
       <div class="panel"><h2>Term</h2><p>${maturityText(id)}</p></div>
       <div class="panel"><h2>Reading here</h2><p id="sp-dwell"></p></div>
     </aside>`;
@@ -406,7 +406,7 @@ function renderDesk() {
   const tip = tipKey(cur), after = tip ? allLines(cur).find(l => l.key === tip) : null, s = storyOf(cur);
   if (matured(cur) || outOfPrint(cur)) { slot.innerHTML = ""; return; }
   if (after && after.end) {
-    slot.innerHTML = `<div class="the-end"><p class="orn">◆ The End ◆</p>${after.votes >= END_VOTES ? `<p>This branch is finished. It was printed into the Library as <em>${esc(after.title || s.title)}</em>.</p><p class="actions"><a class="btn" href="#b-${encodeURIComponent(after.key)}">Read the finished book</a><button class="btn ghost" type="button" data-cut="${pathOf(cur).length - 2}">Branch from the line before</button></p>` : `<p>This ending needs ${END_VOTES - after.votes} more vote${END_VOTES - after.votes === 1 ? "" : "s"}. When readers buy into it, the closing bell rings and the branch is printed as a book.</p><p class="actions"><button class="btn ghost" type="button" data-cut="${pathOf(cur).length - 2}">Branch from the line before</button></p>`}</div>`;
+    slot.innerHTML = `<div class="the-end"><p class="orn">◆ The End ◆</p>${after.votes >= END_VOTES ? `<p>Printed as <em>${esc(after.title || s.title)}</em>.</p><p class="actions"><a class="btn" href="#b-${encodeURIComponent(after.key)}">Read the finished book</a><button class="btn ghost" type="button" data-cut="${pathOf(cur).length - 2}">Branch from the line before</button></p>` : `<p>${END_VOTES - after.votes} more vote${END_VOTES - after.votes === 1 ? "" : "s"} to ring the bell.</p><p class="actions"><button class="btn ghost" type="button" data-cut="${pathOf(cur).length - 2}">Branch from the line before</button></p>`}</div>`;
     return;
   }
   slot.innerHTML = `<form class="desk" id="desk" autocomplete="off">
@@ -417,7 +417,7 @@ function renderDesk() {
     <label for="w-text">Write it here, by hand. Pasting is refused.</label>
     <textarea id="w-text" spellcheck="true"></textarea>
     ${liveHTML("tokens you'll earn")}
-    <label class="endbox"><input type="checkbox" id="w-end"> <span><b>This line ends the story.</b> Readers who buy into it vote to close it. At ${END_VOTES} votes the closing bell rings, the branch is printed into the Library and every writer on it is paid a dividend.</span></label>
+    <label class="endbox"><input type="checkbox" id="w-end"> <span><b>This line ends the story.</b> ${END_VOTES} votes ring the closing bell.</span></label>
     <div id="w-end-more" hidden><label for="w-btitle">Title for the finished book</label><input id="w-btitle" maxlength="40" placeholder="${esc(s.title)}"></div>
     <label for="w-who">Sign it (initials or a name)</label>
     <input id="w-who" maxlength="24" placeholder="Anonymous">
@@ -780,16 +780,13 @@ function renderDaily() {
   const s = dailyStory(dayKey()), done = S.dailyBonus && S.dailyBonus[s.id];
   const n = (S.lines[s.id] || []).length;
   $("#daily").innerHTML = `${cameo(s.a, "sm")}
-    <div class="daily-text"><p class="genre">Today's first line · from ${esc(s.author)}, <em>${esc(s.work)}</em> (${s.year})</p>
-      <blockquote>${esc(s.text)}</blockquote>
-      <p class="daily-meta">${done ? "✓ You wrote today's line. A new opening arrives at midnight." : `Write the next line by hand and earn <strong>+${DAILY_BONUS} bonus tokens</strong>, on top of what your writing earns. A new opening arrives at midnight.`}${n ? ` · ${n} line${n === 1 ? "" : "s"} written here` : ""}</p></div>
+    <div class="daily-text"><p class="genre">First line of the day</p>
+      <blockquote>${esc(s.text)}</blockquote><p class="daily-by">${esc(s.author)}, <em>${esc(s.work)}</em>, ${s.year}</p>
+      <p class="daily-meta">${done ? "✓ Written. A new line at midnight." : `<strong>+${DAILY_BONUS} bonus</strong> for the next line. New line at midnight.`}${n ? ` · ${n} line${n === 1 ? "" : "s"} written here` : ""}</p></div>
     <a class="btn" href="#s-${s.id}">${done ? "Read it again" : "Continue it"}</a>`;
 }
 
 // ---------- writer portraits ----------
-// Engraving-style cameo illustrations drawn in SVG. To use a real portrait instead,
-// put a public-domain image at img/authors/<id>.jpg and it will appear over the drawing.
-const HAIR = { dark: "#2e2118", brown: "#5a3d26", auburn: "#7a3f22", gray: "#9a9080", white: "#e8e1d3" };
 const AUTHORS = {
   shakespeare: { name: "William Shakespeare", life: "1564–1616", hair: "brown", style: "bald", beard: "short", stache: 1, collar: "ruff" },
   poe: { name: "Edgar Allan Poe", life: "1809–1849", hair: "dark", style: "wavy", stache: 1, collar: "cravat" },
@@ -818,73 +815,8 @@ const AUTHORS = {
   baum: { name: "L. Frank Baum", life: "1856–1919", hair: "dark", style: "receding", stache: 2, collar: "suit" },
   borges: { name: "Jorge Luis Borges", life: "1899–1986", hair: "gray", style: "side", collar: "suit" }
 };
-function portraitSVG(id) {
-  const p = AUTHORS[id] || {}, h = HAIR[p.hair] || HAIR.brown, skin = "#ecd6b3", coat = "#3a2d22", shirt = "#f6eedf", line = "#3a2a1c";
-  const back = {
-    long: `<path d="M35 58 C31 92 35 112 42 116 L78 116 C85 112 89 92 85 58 Z" fill="${h}"/>`,
-    lowbun: `<path d="M38 70 C34 88 40 98 46 98 L74 98 C80 98 86 88 82 70 Z" fill="${h}"/>`,
-    wild: `<g fill="${h}"><circle cx="38" cy="58" r="11"/><circle cx="82" cy="58" r="11"/><circle cx="44" cy="44" r="12"/><circle cx="76" cy="44" r="12"/><circle cx="60" cy="39" r="13"/></g>`
-  }[p.style] || "";
-  const front = {
-    short: `<path d="M40 66 C37 40 83 40 80 66 C77 52 66 47 60 47 C54 47 43 52 40 66 Z" fill="${h}"/>`,
-    side: `<path d="M40 66 C37 40 83 40 80 66 C78 54 72 49 66 48 L52 54 C46 56 42 60 40 66 Z" fill="${h}"/><path d="M52 54 L66 48" stroke="${skin}" stroke-width=".8"/>`,
-    wavy: `<path d="M37 72 C30 38 90 38 83 72 C82 58 74 50 66 50 C62 54 56 52 52 50 C44 52 39 60 37 72 Z" fill="${h}"/><path d="M38 70 q-4 -6 0 -12 M82 70 q4 -6 0 -12" stroke="${h}" stroke-width="4" fill="none"/>`,
-    parted: `<path d="M40 76 C36 44 84 44 80 76 C78 62 72 54 60 50 C48 54 42 62 40 76 Z" fill="${h}"/><path d="M60 46 L60 51" stroke="${skin}" stroke-width="1"/>`,
-    lowbun: `<path d="M40 74 C36 44 84 44 80 74 C76 60 70 53 60 51 C52 53 44 58 40 74 Z" fill="${h}"/>`,
-    bald: `<path d="M41 62 C39 78 40 90 44 96 L46 70 Z M79 62 C81 78 80 90 76 96 L74 70 Z" fill="${h}"/>`,
-    receding: `<path d="M41 68 C40 54 44 47 50 45 C46 52 44 58 44 66 Z M79 68 C80 54 76 47 70 45 C74 52 76 58 76 66 Z" fill="${h}"/>`,
-    long: `<path d="M41 66 C40 50 46 45 52 44 C47 52 44 58 44 66 Z M79 66 C80 50 74 45 68 44 C73 52 76 58 76 66 Z" fill="${h}"/>`,
-    wild: "",
-    cap: `<g fill="${h}"><circle cx="44" cy="60" r="3.6"/><circle cx="42" cy="66" r="3.4"/><circle cx="76" cy="60" r="3.6"/><circle cx="78" cy="66" r="3.4"/><circle cx="52" cy="54" r="3.4"/><circle cx="68" cy="54" r="3.4"/></g><path d="M35 58 C33 28 87 28 85 58 C76 50 44 50 35 58 Z" fill="${shirt}" stroke="${line}" stroke-width=".6"/><path d="M35 58 q4 4 8 1 q4 4 8 0 q4 4 9 -1 q5 3 9 -1 q4 4 8 0 q4 4 8 1" fill="none" stroke="${line}" stroke-width=".6"/><path d="M40 47 C52 42 68 42 80 47" fill="none" stroke="#8a6f4e" stroke-width="1.4"/>`
-  }[p.style] || "";
-  const body = p.collar === "robe" ? "#cfc3ad" : p.collar === "dress" || p.collar === "high" ? "#4a3428" : coat;
-  const collar = {
-    ruff: `<ellipse cx="60" cy="110" rx="27" ry="8" fill="${shirt}" stroke="${line}" stroke-width=".6"/><path d="M36 110 q4 4 8 0 q4 4 8 0 q4 4 8 0 q4 4 8 0 q4 4 8 0 q4 4 8 0" fill="none" stroke="${line}" stroke-width=".5"/>`,
-    cravat: `<path d="M49 108 L60 132 L71 108 Z" fill="${shirt}"/><path d="M52 109 C56 116 64 116 68 109 L63 120 L60 130 L57 120 Z" fill="#1f1812"/>`,
-    suit: `<path d="M50 108 L60 132 L70 108 Z" fill="${shirt}"/><path d="M58 112 L62 112 L63 130 L60 134 L57 130 Z" fill="#5a2a22"/>`,
-    bow: `<path d="M50 108 L60 132 L70 108 Z" fill="${shirt}"/><path d="M52 110 L60 114 L52 118 Z M68 110 L60 114 L68 118 Z" fill="#1f1812"/>`,
-    open: `<path d="M48 108 L60 128 L72 108 Z" fill="${skin}"/><path d="M48 108 L60 128 M72 108 L60 128" stroke="${shirt}" stroke-width="3"/>`,
-    robe: `<path d="M48 108 L60 126 L72 108" fill="none" stroke="#8d806b" stroke-width="2"/>`,
-    high: `<path d="M50 96 L50 112 L70 112 L70 96 Z" fill="#4a3428"/><path d="M50 97 q5 3 10 0 q5 3 10 0" fill="none" stroke="${shirt}" stroke-width="1.6"/>`,
-    dress: `<path d="M44 110 C52 118 68 118 76 110" fill="none" stroke="${shirt}" stroke-width="2.4"/>`
-  }[p.collar] || "";
-  const beard = {
-    full: `<path d="M41 74 C42 104 78 104 79 74 C74 90 66 92 60 92 C54 92 46 90 41 74 Z" fill="${h}"/>`,
-    long: `<path d="M41 74 C40 106 52 122 60 124 C68 122 80 106 79 74 C74 90 66 92 60 92 C54 92 46 90 41 74 Z" fill="${h}"/>`,
-    short: `<path d="M44 80 C46 98 74 98 76 80 C70 90 50 90 44 80 Z" fill="${h}"/>`,
-    goatee: `<path d="M55 89 C56 100 64 100 65 89 C62 91 58 91 55 89 Z" fill="${h}"/>`
-  }[p.beard] || "";
-  const stache = p.stache === 2 ? `<path d="M47 86 C52 80 58 82 60 84 C62 82 68 80 73 86 C68 85 64 87 60 86 C56 87 52 85 47 86 Z" fill="${h}"/>`
-    : p.stache ? `<path d="M51 85 C55 81 59 83 60 84 C61 83 65 81 69 85 C65 86 62 86 60 86 C58 86 55 86 51 85 Z" fill="${h}"/>` : "";
-  const mouth = p.stache || p.beard === "full" || p.beard === "long" ? "" : `<path d="M55 88 q5 2.5 10 0" fill="none" stroke="${line}" stroke-width="1"/>`;
-  const glasses = p.glasses ? `<g fill="none" stroke="${line}" stroke-width="1"><circle cx="52" cy="69" r="5"/><circle cx="68" cy="69" r="5"/><path d="M57 69 h6"/></g>` : "";
-  const hat = p.hat ? `<ellipse cx="60" cy="47" rx="34" ry="6" fill="#2a2119"/><path d="M44 47 C44 30 76 30 76 47 Z" fill="#2a2119"/>` : "";
-  return `<svg viewBox="0 0 120 150" role="img" aria-label="Illustrated portrait of ${esc(p.name || "a writer")}"><defs>
-      <radialGradient id="cg-${id}" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#f6ecd8"/><stop offset="1" stop-color="#d9c6a3"/></radialGradient>
-      <pattern id="hatch-${id}" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0 V3" stroke="#3a2a1c" stroke-width=".5" opacity=".18"/></pattern>
-      <clipPath id="ov-${id}"><ellipse cx="60" cy="75" rx="56" ry="71"/></clipPath></defs>
-    <g clip-path="url(#ov-${id})">
-      <rect width="120" height="150" fill="url(#cg-${id})"/>
-      <g transform="translate(60 142) scale(1.22) translate(-60 -142)">
-      ${back}
-      <path d="M6 150 C8 124 30 108 60 108 C90 108 112 124 114 150 Z" fill="${body}"/>
-      <rect x="52" y="90" width="16" height="20" fill="${skin}"/>
-      ${collar}
-      <ellipse cx="40.5" cy="72" rx="3" ry="5" fill="${skin}"/><ellipse cx="79.5" cy="72" rx="3" ry="5" fill="${skin}"/>
-      <ellipse cx="60" cy="70" rx="20" ry="25" fill="${skin}"/>
-      ${front}${beard}${stache}${mouth}
-      <path d="M49 69 q3 -2 6 0 M65 69 q3 -2 6 0" fill="none" stroke="${line}" stroke-width="1.3" stroke-linecap="round"/>
-      <path d="M48 64 q4 -2 8 0 M64 64 q4 -2 8 0" fill="none" stroke="${p.hair === "white" ? "#8d8270" : h}" stroke-width="1.2" stroke-linecap="round"/>
-      <path d="M60 70 L58 79 L61.5 80" fill="none" stroke="${line}" stroke-width=".9" stroke-linejoin="round"/>
-      ${glasses}${hat}
-      </g>
-      <rect width="120" height="150" fill="url(#hatch-${id})"/>
-    </g>
-    <ellipse cx="60" cy="75" rx="56" ry="71" fill="none" stroke="#7a5a32" stroke-width="2.5"/>
-    <ellipse cx="60" cy="75" rx="52.5" ry="67.5" fill="none" stroke="#b8935a" stroke-width=".8"/>
-  </svg>`;
-}
-const cameo = (id, size = "") => `<figure class="cameo ${size}">${portraitSVG(id)}<img src="img/authors/${id}.jpg" alt="Portrait of ${esc((AUTHORS[id] || {}).name || "")}" loading="lazy" onerror="this.remove()"></figure>`;
+// Real portraits only: put a public-domain photo at img/authors/<id>.jpg and it appears; otherwise nothing is shown.
+const cameo = (id, size = "") => AUTHORS[id] ? `<figure class="cameo ${size}" hidden><img src="img/authors/${id}.jpg" alt="${esc(AUTHORS[id].name)}" loading="lazy" onload="this.parentNode.hidden=false" onerror="this.parentNode.remove()"></figure>` : "";
 
 // ---------- book and quote of the day ----------
 const BOOKS = [
@@ -971,7 +903,7 @@ function renderTrivia() {
   const t = triviaState(), box = $("#trivia-box");
   if (t.i >= t.order.length) {
     box.innerHTML = `<div class="g-card t-done"><h2>${t.right} of ${t.order.length} today.</h2><p>${t.right === t.order.length ? "A perfect round. You won a line pass." : "New writers and questions arrive tomorrow."} Every correct answer paid ${TRIVIA_REWARD} tokens.</p>
-      <div class="t-row">${t.order.map((qi, k) => `<span class="t-dot ${t.ans[k] ? "ok" : "no"}" title="${esc(AUTHORS[TRIVIA[qi].a].name)}">${cameo(TRIVIA[qi].a, "xs")}</span>`).join("")}</div>
+      <div class="t-row">${t.order.map((qi, k) => `<span class="t-dot ${t.ans[k] ? "ok" : "no"}">${esc(AUTHORS[TRIVIA[qi].a].name.split(" ").pop())}</span>`).join("")}</div>
       <p class="actions"><a class="btn" href="#market">Spend it in the market</a></p></div>`;
     return;
   }
@@ -1118,10 +1050,10 @@ const matured = id => !!(S.matured && S.matured[id]);
 const dueToMature = id => !matured(id) && (Date.now() >= maturesAt(id) || allLines(id).length >= MATURE_LINES);
 const shortDate = t => new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 function maturityText(id) {
-  if (matured(id)) return `Matured on ${shortDate(S.matured[id].ts)}. Its most-voted path was printed as the official edition.`;
-  if (outOfPrint(id)) return `Out of print. Nobody has read, written or bought here in over ${OOP_DAYS} days.`;
+  if (matured(id)) return `Matured ${shortDate(S.matured[id].ts)}.`;
+  if (outOfPrint(id)) return "Out of print.";
   const n = allLines(id).length, days = Math.ceil((maturesAt(id) - Date.now()) / DAY);
-  return `Matures on ${shortDate(maturesAt(id))} (in ${days} day${days === 1 ? "" : "s"}) or at ${MATURE_LINES} lines, whichever comes first. ${n} of ${MATURE_LINES} lines so far. Stories with no activity for ${OOP_DAYS} days go out of print.`;
+  return `Matures ${shortDate(maturesAt(id))} or at ${MATURE_LINES} lines (${n} now).`;
 }
 function statusChip(id) {
   const ends = books().filter(b => b.story === id).length;
@@ -1130,8 +1062,8 @@ function statusChip(id) {
   return e + (fading(id) ? '<span class="chip dn">Fading · quiet for days</span>' : '<span class="chip up">Active</span>');
 }
 function storyBanner(id) {
-  if (matured(id)) { const m = S.matured[id]; return `<div class="banner gold"><b>Matured.</b> This story reached the end of its term on ${shortDate(m.ts)}. Its most-voted path is the official edition. <a href="#b-${encodeURIComponent(m.book)}">Read it in the Library →</a></div>`; }
-  if (outOfPrint(id)) return `<div class="banner dn"><b>Out of print.</b> Nobody has read, written or bought here in over ${OOP_DAYS} days, so it was delisted from the market. Revive it for ${REVIVE} tokens to put it back on sale. <button class="btn" type="button" data-revive="${id}">Revive · ${REVIVE} tokens</button></div>`;
+  if (matured(id)) { const m = S.matured[id]; return `<div class="banner gold"><b>Matured.</b> Trading has closed. <a href="#b-${encodeURIComponent(m.book)}">Read the edition →</a></div>`; }
+  if (outOfPrint(id)) return `<div class="banner dn"><b>Out of print.</b> Quiet for ${OOP_DAYS}+ days. <button class="btn" type="button" data-revive="${id}">Revive · ${REVIVE} tokens</button></div>`;
   return "";
 }
 function payBook(path) {
@@ -1190,36 +1122,72 @@ function ringBell() {
 
 // ---------- the library ----------
 let libFilter = "All";
-function coverHTML(b) {
-  const s = storyOf(b.story), col = GENRE_INK[s.genre] || "#5a3b26", r = rng(b.key);
-  return `<a class="cover" href="#b-${encodeURIComponent(b.key)}" style="--cv:${col};--tilt:${(r() * 2 - 1).toFixed(2)}deg">
-    <span class="cv-band"></span>
-    <span class="cv-how">${b.how === "bell" ? "🔔 Closing bell" : "◆ Matured"}</span>
-    <strong>${esc(b.title)}</strong>
-    <em>from ${esc(s.title)}</em>
-    <span class="cv-foot">${b.path.length + 1} lines · ${contributors(b).length + (s.own ? 0 : 1)} authors<br>${shortDate(b.ts)}</span></a>`;
+const SPINE_INK = ["#5b2a22", "#2a3a52", "#3f4a32", "#6a4a24", "#4a2c42", "#33333d", "#7a5a2a", "#233e3a", "#552020", "#3b3b5c", "#6b3a2a", "#2b4a5a"];
+function classics() {
+  const seen = new Set(), out = [];
+  const add = (t, author, href, ext) => { t = t.replace(/^Alice's Adventures in Wonderland$/, "Alice in Wonderland").replace(/^(The )?Adventures of (the )?/, "").replace(/^The Wonderful /, "The ").replace(/^The Hound of the Baskervilles$/, "The Hound"); const k = t.replace(/\s*\(.*\)/, "").toLowerCase(); if (seen.has(k)) return; seen.add(k); out.push({ t: t.replace(/\s*\(.*\)/, ""), author, href, ext }); };
+  const BOOK_OF = { errand: "Mrs Dalloway", holmes: "Sherlock Holmes", worlds: "The War of the Worlds", heart: "Tales of Mystery", alice: "Alice in Wonderland", ishmael: "Moby-Dick", truth: "Pride and Prejudice", feathers: "Poems", grass: "Leaves of Grass", where: "Gitanjali", fatal: "Cantos de vida y esperanza", sincero: "Versos sencillos", summer: "Sonnets" };
+  for (const s of STORIES) add(BOOK_OF[s.id] || s.work, s.author, "#s-" + s.id, false);
+  for (const b of BOOKS) add(b.t, AUTHORS[b.a].name, b.list ? "#s-" + b.list : "https://www.gutenberg.org/ebooks/search/?query=" + encodeURIComponent(b.t), !b.list);
+  for (const f of FIRSTS) add(f.work, f.author, "https://www.gutenberg.org/ebooks/search/?query=" + encodeURIComponent(f.work.replace(/\s*\(.*\)/, "")), true);
+  return out;
+}
+function filler(n, seed, dusty) {
+  const r = rng(seed); let h = "";
+  for (let i = 0; i < n; i++) h += `<span class="bk filler${dusty ? " dusty" : ""}${r() < 0.06 ? " lean" : ""}" style="--w:${14 + Math.round(r() * 16)}px;--h:${68 + Math.round(r() * 30)}%;--c:${SPINE_INK[Math.floor(r() * SPINE_INK.length)]}"${r() < 0.35 ? ' data-band="1"' : ""}></span>`;
+  return h;
+}
+function spine(kind, i, title, sub, color, h, extra = "") {
+  const w = kind === "fin" ? 40 : Math.max(28, Math.min(44, 20 + title.length * 0.7)), fs = title.length > 22 ? 9.5 : title.length > 15 ? 10.5 : title.length > 11 ? 11.5 : 13;
+  return `<button type="button" class="bk ${kind}" data-kind="${kind}" data-i="${i}" style="--w:${w.toFixed(0)}px;--h:${h}%;--c:${color};--fs:${fs}px" aria-label="${esc(title)}, ${esc(sub)}"${extra}><span>${esc(title)}</span></button>`;
 }
 function renderLibrary(who) {
-  const all = books();
-  if (who) libFilter = who;
-  const f = libFilter, list = f === "All" ? all : all.filter(b => inLibraryOf(b, f));
-  const writers = [...new Set(all.flatMap(contributors))].filter(w => w !== "You").sort();
-  const oop = allStories().filter(s => outOfPrint(s.id));
+  const all = books(); if (who) libFilter = who;
+  const f = libFilter, writers = [...new Set(all.flatMap(contributors))].filter(w => w !== "You").sort();
+  const oop = allStories().filter(s => outOfPrint(s.id)), cl = classics(), r = rng("library");
+  const fin = all.map((b, i) => spine("fin", i, b.title, storyOf(b.story).title, GENRE_INK[storyOf(b.story).genre] || "#5a3b26", 88 + Math.round(r() * 10), f !== "All" && !inLibraryOf(b, f) ? ' data-dim="1"' : "")).join("");
+  const half = Math.ceil(cl.length / 2);
+  const clRow = (a, b) => cl.slice(a, b).map((c, j) => spine("cl", a + j, c.t, c.author, SPINE_INK[(a + j) * 5 % SPINE_INK.length], 78 + Math.round(r() * 20))).join("");
+  const oopRow = oop.map((s, i) => spine("oop", i, s.title, s.author, "#4a4640", 84)).join("");
+  const mineN = all.filter(b => inLibraryOf(b, "You")).length;
   $("#lib-box").innerHTML = `
-    <figure class="epigraph">${cameo("borges", "sm")}<div>
-      <blockquote lang="es">Yo, que me figuraba el Paraíso<br>bajo la especie de una biblioteca.</blockquote>
-      <p class="epi-tr">I, who always imagined Paradise<br>as a kind of library.</p>
-      <figcaption>Jorge Luis Borges, “Poema de los dones” (1960) · translation for this site</figcaption></div></figure>
-    <div class="filters lib-filters" role="group" aria-label="Whose library">
-      <button type="button" class="fchip" data-lib="All" aria-pressed="${f === "All"}">Every finished book · ${all.length}</button>
-      <button type="button" class="fchip" data-lib="You" aria-pressed="${f === "You"}">My library · ${all.filter(b => inLibraryOf(b, "You")).length}</button>
-      ${f !== "All" && f !== "You" ? `<button type="button" class="fchip" aria-pressed="true">${esc(f)}'s library · ${list.length}</button>` : ""}
+    <blockquote class="epi"><p lang="es">“Yo, que me figuraba el Paraíso / bajo la especie de una biblioteca.”</p><cite>Jorge Luis Borges, <em>Poema de los dones</em> (1960) · “I, who always imagined Paradise as a kind of library.”</cite></blockquote>
+    <div class="lib-bar">
+      <div class="seg" role="group" aria-label="Whose shelf">
+        <button type="button" data-lib="All" aria-pressed="${f === "All"}">Everyone · ${all.length}</button>
+        <button type="button" data-lib="You" aria-pressed="${f === "You"}">Mine · ${mineN}</button>
+      </div>
+      <label class="lib-who">Writer <select id="lib-who"><option value="">—</option>${writers.map(w => `<option ${f === w ? "selected" : ""}>${esc(w)}</option>`).join("")}</select></label>
     </div>
-    ${list.length ? `<div class="shelf-grid">${list.map(coverHTML).join("")}</div>` : `<p class="empty">${f === "You" ? "Your library is empty. Write a line in a branch that gets finished, by the closing bell or at maturity, and the book lands here. Tip: buy into an ending that is one vote short and ring the bell yourself." : "No finished books yet."}</p>`}
-    <section class="lib-writers"><h2>Writers' libraries</h2><p>Every writer keeps a copy of each book they helped finish.</p>
-      <div class="filters">${writers.map(w => `<button type="button" class="fchip" data-lib="${esc(w)}" aria-pressed="${f === w}">${esc(w)} · ${all.filter(b => inLibraryOf(b, w)).length}</button>`).join("")}</div></section>
-    <section class="lib-oop"><h2>Out of print</h2><p>Stories nobody read, wrote in or bought for ${OOP_DAYS} days. Anyone can revive one for ${REVIVE} tokens and put it back on the market.</p>
-      ${oop.length ? `<div class="oop-list">${oop.map(s => `<div class="oop"><div><p class="genre">${esc(s.genre)}</p><h3>${esc(s.title)}</h3><p class="by">${esc(s.author)} · quiet for ${Math.floor((Date.now() - lastActive(s.id)) / DAY)} days</p></div><a class="linkish" href="#s-${s.id}">Read</a><button class="btn" type="button" data-revive="${s.id}">Revive · ${REVIVE}</button></div>`).join("")}</div>` : `<p class="empty">Nothing is out of print right now.</p>`}</section>`;
+    <div class="hall" id="hall">
+      <div class="hall-lamp" aria-hidden="true"></div>
+      <div class="case">
+        <div class="lshelf"><div class="srow">${fin}${filler(40, "f1")}</div><div class="ledge"><span class="plate">Finished here</span></div></div>
+        <div class="lshelf"><div class="srow">${clRow(0, half)}${filler(30, "f2")}</div><div class="ledge"><span class="plate">Classics</span></div></div>
+        <div class="lshelf"><div class="srow">${filler(3, "f3a")}${clRow(half, cl.length)}${filler(30, "f3")}</div><div class="ledge"><span class="plate">Classics</span></div></div>
+        <div class="lshelf"><div class="srow">${oopRow}${filler(40, "f4", true)}</div><div class="ledge"><span class="plate">Out of print</span></div></div>
+      </div>
+      <div class="pull" id="pull" hidden></div>
+    </div>`;
+  const hall = $("#hall");
+  hall.querySelectorAll("button.bk").forEach(b => b.addEventListener("click", () => pullBook(b, all, cl, oop)));
+  $("#lib-who").addEventListener("change", e => { libFilter = e.target.value || "All"; renderLibrary(); });
+}
+function pullBook(btn, all, cl, oop) {
+  document.querySelectorAll(".bk.out").forEach(x => x !== btn && x.classList.remove("out"));
+  btn.classList.toggle("out");
+  const p = $("#pull"); if (!btn.classList.contains("out")) { p.hidden = true; return; }
+  const i = +btn.dataset.i, k = btn.dataset.kind;
+  let html = "";
+  if (k === "fin") { const b = all[i], s = storyOf(b.story);
+    html = `<p class="k">${b.how === "bell" ? "Closing bell" : "Matured"} · ${shortDate(b.ts)}</p><h3>${esc(b.title)}</h3><p class="sub">from <em>${esc(s.title)}</em> · ${b.path.length + 1} lines</p><p class="sub">By ${contributors(b).map(esc).join(", ")}</p><p class="actions"><a class="btn" href="#b-${encodeURIComponent(b.key)}">Open</a></p>`; }
+  else if (k === "cl") { const c = cl[i];
+    html = `<p class="k">Classic</p><h3>${esc(c.t)}</h3><p class="sub">${esc(c.author)}</p><p class="actions"><a class="btn" href="${c.href}"${c.ext ? ' target="_blank" rel="noopener"' : ""}>${c.ext ? "Read free ↗" : "Trade it"}</a></p>`; }
+  else { const s = oop[i];
+    html = `<p class="k">Out of print</p><h3>${esc(s.title)}</h3><p class="sub">${esc(s.author)} · quiet ${Math.floor((Date.now() - lastActive(s.id)) / DAY)} days</p><p class="actions"><button class="btn" type="button" data-revive="${s.id}">Revive · ${REVIVE}</button></p>`; }
+  p.innerHTML = `<button type="button" class="pull-x" aria-label="Put it back">×</button>${html}`;
+  p.hidden = false;
+  p.querySelector(".pull-x").addEventListener("click", () => { btn.classList.remove("out"); p.hidden = true; });
 }
 function renderBook(key) {
   const b = books().find(x => x.key === key);
@@ -1259,7 +1227,7 @@ function updateDwell() {
   const el = $("#sp-dwell"); if (!el) return;
   const total = Math.round((S.dwell[cur] || 0) / 1000);
   const writers = onScreen.filter(w => w !== ME).length + (onScreen.includes(ME) ? 1 : 0);
-  el.textContent = `${Math.floor(total / 60)}m ${total % 60}s of active reading here. You earn 1 token every 10 seconds, and the ${writers} writer${writers === 1 ? "" : "s"} on this page each earn ${AUTHOR_RATE.toFixed(2)} tokens a minute while you read. Leaving the tab open earns nothing.`;
+  el.textContent = `${Math.floor(total / 60)}m ${total % 60}s read here. You earn 1 token / 10s; ${writers} writer${writers === 1 ? "" : "s"} earn ${AUTHOR_RATE.toFixed(2)} / min.`;
 }
 
 document.addEventListener("click", e => {
