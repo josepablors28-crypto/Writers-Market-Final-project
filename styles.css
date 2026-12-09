@@ -1,7 +1,7 @@
 /* VOICE: literary, slow, a little wry about markets
    IDEA: the market page of a newspaper crossed with a manuscript
    PICTURE: the listing board and the writing desk, with live replays of handwriting
-   COLOUR/TYPE: paper white, ink black, vermilion for care rising, pen blue for the reader's marks; Fraunces, Newsreader, Inter Tight
+   COLOUR/TYPE: beige paper, warm ink, vermilion for rising prices, ink blue for links; Cormorant Garamond, EB Garamond, Jost
    LAYOUT: ticker band, hero with the care index, listing grid; story page reads top to bottom */
 :root{color-scheme:light dark;
   --bg:light-dark(#ece2cf,#1a1712);--paper:light-dark(#f7f0e2,#25211a);--ink:light-dark(#2a2118,#efe6d4);
@@ -11,12 +11,12 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:20px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Newsreader",Georgia,serif;overflow-x:clip}
-h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "EB Garamond",Georgia,serif;overflow-x:clip;font-feature-settings:"liga","onum"}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.04;letter-spacing:-.005em;text-wrap:balance;margin:0}
 a{color:inherit}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--pen);outline-offset:3px}
-.ui,.nav,.brand,.board-head p,.meta,.btn,.price,.chip,.foot,.back,.hero-meta,figcaption,.ticker{font-family:"Inter Tight",system-ui,sans-serif}
+.ui,.nav,.brand,.board-head p,.meta,.btn,.price,.chip,.foot,.back,.hero-meta,figcaption,.ticker{font-family:"Jost",system-ui,sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 .skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--paper);padding:8px 12px;z-index:9}
@@ -32,7 +32,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* header */
 .top{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;padding:18px max(5vw,16px);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:18px}
-.brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--care);color:#fff;font-family:"Fraunces",serif;font-size:19px}
+.brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--care);color:#fff;font-family:"Cormorant Garamond",serif;font-size:19px}
 .nav{display:flex;gap:4px;flex-wrap:wrap}
 .nav a{text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}
 .nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
@@ -41,7 +41,7 @@ main{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px) 40px}
 
 /* hero */
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,4vw,56px);align-items:end;padding:clamp(28px,5vw,64px) 0 28px}
-.hero h1{font-size:clamp(34px,5.2vw,56px)}
+.hero h1{font-size:clamp(40px,6vw,68px)}
 .lede{font-size:clamp(18px,2vw,21px);color:var(--mute);margin:16px 0 0;max-width:38em}
 .hero-meta{font-size:14px;color:var(--mute);margin-top:18px}
 .hero-fig{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:22px 22px 14px}
@@ -62,10 +62,10 @@ main{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px) 40px}
 .card:hover{transform:translateY(-2px);border-color:var(--ink)}
 .card .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .card h3{font-size:22px}
-.card .by{font-family:"Inter Tight",sans-serif;font-size:13px;color:var(--mute)}
+.card .by{font-family:"Jost",sans-serif;font-size:13px;color:var(--mute)}
 .card blockquote{margin:0;font-style:italic;font-size:16px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .price{font-weight:700;font-size:22px;white-space:nowrap}
-.chg{font-family:"Inter Tight",sans-serif;font-weight:700;font-size:14px;white-space:nowrap}
+.chg{font-family:"Jost",sans-serif;font-weight:700;font-size:14px;white-space:nowrap}
 .spark{width:100%;height:44px;display:block}
 .meta{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px}
 .card.fading{border-style:dashed}
@@ -77,11 +77,11 @@ main{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px) 40px}
 .story{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:clamp(20px,4vw,48px);padding:10px 0 30px}
 @media(max-width:900px){.story{grid-template-columns:1fr}}
 .story-head h1{font-size:clamp(32px,5vw,50px)}
-.story-head .by{font-family:"Inter Tight",sans-serif;color:var(--mute);font-size:15px;margin-top:8px}
+.story-head .by{font-family:"Jost",sans-serif;color:var(--mute);font-size:15px;margin-top:8px}
 .passage{margin:26px 0 10px;padding:22px 24px;background:var(--paper);border-left:4px solid var(--care);border-radius:0 10px 10px 0;font-size:clamp(19px,2.3vw,23px);line-height:1.55}
 .passage p{margin:0;white-space:pre-line}
 .passage .tr{margin-top:12px;font-size:16px;color:var(--mute);font-style:italic}
-.passage cite{display:block;margin-top:12px;font:600 13px "Inter Tight",sans-serif;font-style:normal;color:var(--mute)}
+.passage cite{display:block;margin-top:12px;font:600 13px "Jost",sans-serif;font-style:normal;color:var(--mute)}
 .why-note{color:var(--mute);font-size:16px;margin:12px 0 0}
 .chain-h{font-size:22px;margin:34px 0 4px}
 .chain-sub{margin:0 0 12px;color:var(--mute);font-size:15px}
@@ -101,7 +101,7 @@ main{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px) 40px}
 /* side panel */
 .story aside{display:flex;flex-direction:column;gap:14px}
 .panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px}
-.panel h2{font-size:17px;font-family:"Inter Tight",sans-serif;font-weight:700;margin-bottom:6px}
+.panel h2{font-size:17px;font-family:"Jost",sans-serif;font-weight:700;margin-bottom:6px}
 .panel .price{font-size:34px}
 .panel .spark{height:60px}
 .panel p{margin:6px 0 0;font-size:15px;color:var(--mute)}
@@ -115,15 +115,15 @@ main{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px) 40px}
 .desk{margin-top:26px;background:var(--paper);border:2px solid var(--ink);border-radius:12px;padding:18px}
 .desk h2{font-size:24px}
 .constraint{margin:8px 0 14px;font-size:18px}
-.desk label{font:600 14px "Inter Tight",sans-serif;display:block;margin:10px 0 6px}
-.desk textarea{width:100%;min-height:120px;resize:vertical;font:20px/1.5 "Newsreader",serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px}
-.desk input{width:100%;max-width:280px;font:16px "Inter Tight",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
+.desk label{font:600 14px "Jost",sans-serif;display:block;margin:10px 0 6px}
+.desk textarea{width:100%;min-height:120px;resize:vertical;font:21px/1.5 "EB Garamond",serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px}
+.desk input{width:100%;max-width:280px;font:16px "Jost",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
 .live{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
-.live div{background:var(--bg);border-radius:8px;padding:8px 10px;font-family:"Inter Tight",sans-serif}
+.live div{background:var(--bg);border-radius:8px;padding:8px 10px;font-family:"Jost",sans-serif}
 .live b{display:block;font-size:20px}
 .live span{font-size:12px;color:var(--mute)}
 @media(max-width:520px){.live{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.checks{list-style:none;padding:0;margin:8px 0 14px;font:14px "Inter Tight",sans-serif}
+.checks{list-style:none;padding:0;margin:8px 0 14px;font:14px "Jost",sans-serif}
 .checks li{padding:3px 0;color:var(--mute)}
 .checks li.ok{color:var(--ink)}
 .checks li::before{content:"○ ";color:var(--mute)}
@@ -144,12 +144,12 @@ main{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px) 40px}
 .foot{border-top:1px solid var(--line);padding:22px max(5vw,16px);display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;font-size:14px;color:var(--mute)}
 .foot p{margin:0}
 .link-btn{background:none;border:0;color:var(--mute);text-decoration:underline;min-height:44px;font-size:14px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font:600 15px "Inter Tight",sans-serif;transition:transform .3s;max-width:calc(100vw - 32px);z-index:10;visibility:hidden}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font:600 15px "Jost",sans-serif;transition:transform .3s;max-width:calc(100vw - 32px);z-index:10;visibility:hidden}
 .toast.show{transform:translate(-50%,0);visibility:visible}
 
 /* v2: branches, tokens, styling options */
 :root{--c-ink:var(--ink);--c-care:var(--care);--c-pen:var(--pen);--c-moss:light-dark(#2f6b3a,#7fcf8d);--c-plum:light-dark(#7a2f6b,#e39ad3)}
-.count{font:700 14px "Inter Tight",sans-serif;background:var(--ink);color:var(--bg);border-radius:99px;padding:2px 9px;vertical-align:middle}
+.count{font:700 14px "Jost",sans-serif;background:var(--ink);color:var(--bg);border-radius:99px;padding:2px 9px;vertical-align:middle}
 .opts{display:grid;gap:12px;margin-top:6px}
 .opt{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center}
 .opt .ln-text{cursor:default;grid-column:1}
@@ -162,7 +162,7 @@ main{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px) 40px}
 .ln .meta button,.opt .meta button{background:none;border:0;padding:0;color:var(--pen);font-weight:700;font-size:13px;min-height:28px}
 .styler{display:grid;gap:10px;margin:4px 0 6px}
 .styler fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.styler legend{font:600 14px "Inter Tight",sans-serif;margin-bottom:6px;padding:0}
+.styler legend{font:600 14px "Jost",sans-serif;margin-bottom:6px;padding:0}
 .pill,.swatch{position:relative;cursor:pointer}
 .pill input,.swatch input{position:absolute;opacity:0;width:1px;height:1px}
 .pill span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1.5px solid var(--line);border-radius:99px;font-size:17px;background:var(--bg)}
@@ -171,10 +171,10 @@ main{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px) 40px}
 .swatch{display:inline-flex;align-items:center;gap:9px;min-height:40px;padding:0 8px 0 3px}
 .swatch span{flex:none;display:inline-block;width:28px;height:28px;border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 0 1.5px var(--line)}
 .swatch input:checked+span{box-shadow:0 0 0 2.5px var(--ink)}
-.swatch em{font:13px "Inter Tight",sans-serif;font-style:normal;color:var(--mute)}
+.swatch em{font:13px "Jost",sans-serif;font-style:normal;color:var(--mute)}
 
 /* token counter, always in the corner */
-.hud{position:fixed;right:16px;bottom:16px;z-index:11;display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px 10px 10px;box-shadow:0 10px 30px -10px rgba(0,0,0,.5);font-family:"Inter Tight",sans-serif;min-width:190px}
+.hud{position:fixed;right:16px;bottom:16px;z-index:11;display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px 10px 10px;box-shadow:0 10px 30px -10px rgba(0,0,0,.5);font-family:"Jost",sans-serif;min-width:190px}
 .hud-coin{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--care);color:#fff;font-size:22px;flex:none}
 .hud-body{display:grid;gap:2px}
 .hud b{font-size:18px}
@@ -184,7 +184,7 @@ main{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px) 40px}
 .hud.bump{animation:bump .5s ease}
 .hud.neg .hud-coin{background:#6b6b70}
 @keyframes bump{30%{transform:scale(1.08)}100%{transform:scale(1)}}
-.hud-float{position:absolute;right:20px;top:-6px;font:800 18px "Inter Tight",sans-serif;color:var(--care);animation:float 1.2s ease forwards;pointer-events:none}
+.hud-float{position:absolute;right:20px;top:-6px;font:800 18px "Jost",sans-serif;color:var(--care);animation:float 1.2s ease forwards;pointer-events:none}
 .hud-float.neg{color:#a9a9ae}
 @keyframes float{to{transform:translateY(-34px);opacity:0}}
 .toast{bottom:92px}
@@ -198,5 +198,44 @@ main{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px) 40px}
 .prose h2{font-size:26px;margin-top:34px}
 .formula{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
 .formula li{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.formula b{font-family:"Inter Tight",sans-serif;white-space:nowrap}
+.formula b{font-family:"Jost",sans-serif;white-space:nowrap}
 .desk .swatch,.desk .pill{display:inline-flex;align-items:center;margin:0;font-weight:400}
+
+/* v4: classic type, genres, drafts, publishing */
+.price,.hero-fig strong,.panel .price,.live b,.hud b{font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum","tnum"}
+.brand{font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:600;letter-spacing:.01em}
+.brand-mark{font-family:"Cormorant Garamond",serif;font-weight:700}
+.nav a{font-weight:500;letter-spacing:.02em}
+.card h3{font-size:25px}
+.genre{font:500 12px "Jost",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--care);margin:0}
+.card.own{border-color:var(--care)}
+.controls{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-top:16px}
+.filters{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.fchip{flex:none;border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:8px 14px;min-height:40px;font:500 14px "Jost",sans-serif;white-space:nowrap}
+.fchip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sortby{font:500 14px "Jost",sans-serif;color:var(--mute);display:flex;align-items:center;gap:8px}
+select{font:15px "Jost",sans-serif;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
+.empty{color:var(--mute);font-size:18px;grid-column:1/-1}
+.empty a{color:var(--pen)}
+.earners-wrap{margin-top:44px;border-top:3px solid var(--ink);padding-top:12px}
+.earners-wrap h2{font-size:30px}
+.earners-wrap p{margin:6px 0 0;color:var(--mute);font-size:16px}
+.earners{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.earners li{display:flex;justify-content:space-between;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font:15px "Jost",sans-serif}
+.earners li.me{border-color:var(--care)}
+.perk{margin:14px 0 0;padding:12px 16px;border-radius:8px;background:color-mix(in srgb,var(--care) 9%,var(--paper));font-size:16px}
+.linkish{background:none;border:0;padding:0;color:var(--pen);font:600 13px "Jost",sans-serif}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0}
+.prose.narrow{padding-bottom:16px}
+#new-slot,#drafts-list{max-width:780px}
+#newform label{font:600 14px "Jost",sans-serif;display:block;margin:12px 0 6px}
+#newform .swatch,#newform .pill{display:inline-flex;align-items:center;margin:0;font-weight:400}
+#newform input#w-title{max-width:none;font:28px "Cormorant Garamond",serif;font-weight:600}
+.drafts{list-style:none;padding:0;margin:0 0 40px;display:grid;gap:14px}
+.draft{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px}
+.draft .ln-text{margin:8px 0}
+.hud-author{color:#f0c58c;opacity:1!important}
+.hud-author:empty{display:none}
+.story-head .genre{margin-bottom:6px}
+.card .row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:12px}
+.card .row .chg,.card .row .price{justify-self:end}

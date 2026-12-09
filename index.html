@@ -8,7 +8,7 @@
 <meta name="description" content="A stock market for stories where the only currency is reading and writing: read to earn tokens, buy into a continuation, and write the next line by hand.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Inter+Tight:wght@500;600;700&family=Caveat:wght@500;700&family=Courier+Prime&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@400;500;600&family=Caveat:wght@500;700&family=Courier+Prime&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -25,6 +25,8 @@
   </a>
   <nav class="nav" aria-label="Main">
     <a href="#market" data-nav="market">Market</a>
+    <a href="#new" data-nav="new">Publish a story</a>
+    <a href="#drafts" data-nav="drafts">Drafts</a>
     <a href="#rules" data-nav="rules">How it trades</a>
     <a href="#why" data-nav="why">Why</a>
   </nav>
@@ -36,7 +38,7 @@
     <div class="hero">
       <div class="hero-text">
         <h1>An exchange where the only currency is reading and writing.</h1>
-        <p class="lede">Every story here trades like a stock. Read to earn tokens, spend them to buy into the continuation you believe in, then write what comes next by hand.</p>
+        <p class="lede">Every story here trades like a stock. Read to earn tokens, spend them on the continuations you believe in, write what comes next by hand, and get paid when others read you.</p>
         <p class="hero-meta"><span id="hero-count">0</span> lines written by hand · <span id="hero-time">0 min</span> of reading recorded in this browser</p>
       </div>
       <figure class="hero-fig" aria-label="Market index over time">
@@ -46,15 +48,42 @@
     </div>
     <div class="board-head">
       <h2>Listings</h2>
-      <p>Each listing opens from a public-domain passage and branches as people continue it. Pick one and start reading.</p>
+      <p>Each listing opens from a public-domain passage, or from a reader's own story, and branches as people continue it.</p>
+    </div>
+    <div class="controls">
+      <div class="filters" id="filters" role="group" aria-label="Filter by genre"></div>
+      <label class="sortby">Sort by <select id="sort"><option value="price">Highest price</option><option value="rising">Rising this week</option><option value="lines">Most lines</option><option value="recent">Most recent activity</option><option value="oldest">Oldest opening</option></select></label>
     </div>
     <div class="board" id="board"></div>
+    <section class="earners-wrap" aria-labelledby="earners-h">
+      <h2 id="earners-h">Writers paid the most</h2>
+      <p>Writers earn 5 tokens every time someone buys their line, and 0.10 tokens for every minute someone reads their words.</p>
+      <ol class="earners" id="earners"></ol>
+    </section>
   </section>
 
   <!-- STORY -->
   <section class="view" id="view-story" hidden>
     <a class="back" href="#market">← Back to the market</a>
     <article class="story" id="story"></article>
+  </section>
+
+  <!-- NEW STORY -->
+  <section class="view" id="view-new" hidden>
+    <div class="prose narrow">
+      <h1>Publish your own story</h1>
+      <p class="lede">Write an opening by hand and put it on the market for 100 tokens. Once it's yours, you can follow any branch for free and write in it as much as you want, and you earn 0.10 tokens for every minute someone reads it.</p>
+    </div>
+    <div id="new-slot"></div>
+  </section>
+
+  <!-- DRAFTS -->
+  <section class="view" id="view-drafts" hidden>
+    <div class="prose narrow">
+      <h1>Drafts</h1>
+      <p class="lede">Unfinished lines and stories wait here, with their writing history kept, so the time you've already spent still counts.</p>
+    </div>
+    <ol class="drafts" id="drafts-list"></ol>
   </section>
 
   <!-- RULES -->
@@ -64,12 +93,14 @@
       <p class="lede">Words are only worth what it cost a person to make them. These rules make that cost visible.</p>
       <ol class="rules">
         <li><strong>Reading earns tokens.</strong> Every 10 seconds of active reading earns one token. Active means you are scrolling, moving or typing on a story page. Leaving the tab open earns nothing. Your balance is always in the corner.</li>
-        <li><strong>Stories branch.</strong> After each line, different writers may have continued in different directions. Each continuation shows its votes.</li>
-        <li><strong>Buy a continuation to follow it.</strong> Buying costs 5 tokens. It gives that line your vote and adds it to your path. You can cut your path back at any point and choose a different branch.</li>
-        <li><strong>Then write what comes next.</strong> Your line continues from the end of your path. Choose its font and color.</li>
-        <li><strong>Write by hand.</strong> Pasting and dropping text are refused. Every keystroke, pause and deletion is kept, and anyone can replay how your line was written.</li>
+        <li><strong>Stories branch.</strong> After each line, different writers may have continued in different directions. Each continuation shows its votes. Filter the market by genre and sort it however you like.</li>
+        <li><strong>Buy a continuation to follow it.</strong> Buying costs 5 tokens, and those 5 tokens go to the line's writer. It also gives the line your vote and adds it to your path. You can cut your path back at any point and choose a different branch.</li>
+        <li><strong>Then write what comes next.</strong> Your line continues from the end of your path. Choose its font and color, and save it as a draft if you aren't finished.</li>
+        <li><strong>Writers get paid by readers.</strong> Every writer whose words are on the page earns 0.10 tokens for each minute someone actively reads them.</li>
+        <li><strong>Write by hand.</strong> Pasting and dropping text are refused. Every keystroke, pause and deletion is kept, and anyone can replay how a line was written.</li>
         <li><strong>Effort pays.</strong> The more time, revisions and pauses in your writing, the more tokens you earn back. Text that appears all at once earns nothing.</li>
-        <li><strong>Untended stories fade.</strong> A story nobody reads, buys into or writes in loses value and greys out.</li>
+        <li><strong>Publish your own story for 100 tokens.</strong> Once it's yours, you can follow any branch in it for free and write in it as much as you want.</li>
+        <li><strong>Quiet stories fade.</strong> A story nobody reads, buys into or writes in loses value and greys out.</li>
       </ol>
       <h2 id="prices">How prices are set</h2>
       <p>A story's price is rebuilt from its record every time you look. Nothing moves at random: a price only changes when someone reads, writes or buys, or when a story goes quiet.</p>
@@ -80,7 +111,7 @@
         <li><span>Each minute of active reading</span><b>+3</b></li>
         <li><span>Each day a story stays quiet, after the first</span><b>−3 (up to −30)</b></li>
       </ul>
-      <p>The <strong>market index</strong> is the sum of all seven story prices. The ▲ or ▼ beside a price is its change over the last 7 days.</p>
+      <p>The <strong>market index</strong> is the sum of every story's price, including stories readers publish. The ▲ or ▼ beside a price is its change over the last 7 days.</p>
       <p class="note">Everything is stored only in this browser. The sample lines already on the market were written for this project and are marked as samples.</p>
     </div>
   </section>
@@ -106,7 +137,7 @@
 
 <div class="hud" id="hud" role="status" aria-live="polite" aria-label="Your tokens">
   <span class="hud-coin" aria-hidden="true">◎</span>
-  <div class="hud-body"><b><span id="hud-n">10</span> tokens</b><small id="hud-sub">Open a story to earn by reading</small><span class="hud-track"><i id="hud-bar"></i></span></div>
+  <div class="hud-body"><b><span id="hud-n">10</span> tokens</b><small id="hud-sub">Open a story to earn by reading</small><small id="hud-author" class="hud-author"></small><span class="hud-track"><i id="hud-bar"></i></span></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
