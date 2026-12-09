@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Writers Market</title>
-<meta name="claude:search" content="Writers Market is a website where stories trade like stocks, but the only currency is care. Visitors read public-domain passages from Woolf, Dickinson, Whitman, Tagore, Darío, Martí and Shakespeare, earn the right to add one line by reading slowly, and write it by hand with pasting blocked. Each line keeps a replay of how it was typed, and prices rise with time spent reading and writing. Looks like a newspaper market page crossed with a manuscript.">
-<meta name="description" content="A stock market for stories where the only currency is care: read slowly, write by hand, and watch the words that people tend rise.">
+<meta name="claude:search" content="Writers Market is a website where stories trade like stocks, but the only currency is reading and writing. Visitors read public-domain passages from Woolf, Dickinson, Whitman, Tagore, Darío, Martí and Shakespeare, earn the right to add one line by reading slowly, earn tokens by reading, buy into the continuation they like, and write the next line by hand with pasting blocked. Each line keeps a replay of how it was typed. Looks like a newspaper market page crossed with a manuscript.">
+<meta name="description" content="A stock market for stories where the only currency is reading and writing: read to earn tokens, buy into a continuation, and write the next line by hand.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Inter+Tight:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Inter+Tight:wght@500;600;700&family=Caveat:wght@500;700&family=Courier+Prime&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<div class="ticker" aria-label="Live care prices" role="region">
+<div class="ticker" aria-label="Live story prices" role="region">
   <div class="ticker-track" id="ticker"></div>
 </div>
 
@@ -35,18 +35,18 @@
   <section class="view" id="view-market">
     <div class="hero">
       <div class="hero-text">
-        <h1>An exchange where the only currency is care.</h1>
-        <p class="lede">Every story here trades like a stock. Its price does not rise with clicks. It rises when someone reads it slowly and adds a line they wrote by hand.</p>
-        <p class="hero-meta"><span id="hero-count">0</span> lines written by hand · <span id="hero-time">0 min</span> of slow reading recorded in this browser</p>
+        <h1>An exchange where the only currency is reading and writing.</h1>
+        <p class="lede">Every story here trades like a stock. Read to earn tokens, spend them to buy into the continuation you believe in, then write what comes next by hand.</p>
+        <p class="hero-meta"><span id="hero-count">0</span> lines written by hand · <span id="hero-time">0 min</span> of reading recorded in this browser</p>
       </div>
-      <figure class="hero-fig" aria-label="Total care index over time">
-        <figcaption><span>Care index</span><strong id="index-val">0</strong><em id="index-chg"></em></figcaption>
-        <svg id="index-spark" viewBox="0 0 300 120" preserveAspectRatio="none" role="img" aria-label="Line chart of the care index"></svg>
+      <figure class="hero-fig" aria-label="Market index over time">
+        <figcaption><span>Market index</span><strong id="index-val">0</strong><em id="index-chg"></em></figcaption>
+        <svg id="index-spark" viewBox="0 0 300 120" preserveAspectRatio="none" role="img" aria-label="Line chart of the market index"></svg>
       </figure>
     </div>
     <div class="board-head">
       <h2>Listings</h2>
-      <p>Each listing opens from a public-domain passage. Pick one, read it, and earn the right to continue it.</p>
+      <p>Each listing opens from a public-domain passage and branches as people continue it. Pick one and start reading.</p>
     </div>
     <div class="board" id="board"></div>
   </section>
@@ -63,13 +63,13 @@
       <h1>How the market trades</h1>
       <p class="lede">Words are only worth what it cost a person to make them. These rules make that cost visible.</p>
       <ol class="rules">
-        <li><strong>Read before you write.</strong> The writing desk stays locked until you have spent real time with the passage and every line after it. Scrolling fast does not count.</li>
+        <li><strong>Reading earns tokens.</strong> Every 10 seconds you spend reading a story earns one token. Your balance is always in the corner. Time only counts while the tab is open and in view.</li>
+        <li><strong>Stories branch.</strong> After each line, different writers may have continued in different directions. Each continuation shows its votes.</li>
+        <li><strong>Buy a continuation to follow it.</strong> Buying costs 5 tokens. It gives that line your vote and adds it to your path. You can cut your path back at any point and choose a different branch.</li>
+        <li><strong>Then write what comes next.</strong> Your line continues from the end of your path. Choose its font and color.</li>
         <li><strong>Write by hand.</strong> Pasting and dropping text are refused. Every keystroke, pause and deletion is kept, and anyone can replay how your line was written.</li>
-        <li><strong>Process sets the value.</strong> A line's value comes from the minutes you spent, the words you deleted and the pauses where you thought. Text that appears all at once is listed with no visible process and is worth almost nothing.</li>
-        <li><strong>Constraints, not prompts.</strong> Each story asks for one specific kind of line: a word limit, a word you cannot use, a sense you must name. Constraints force real choices.</li>
-        <li><strong>One line per story per day.</strong> Scarcity makes each word deliberate.</li>
-        <li><strong>Readers set the price.</strong> Lingering on a line and underlining it raise its story's price. There are no likes.</li>
-        <li><strong>Untended stories fade.</strong> A story nobody reads or writes in slowly loses value and its text greys out, until someone chooses to care for it again.</li>
+        <li><strong>Effort pays.</strong> The more time, revisions and pauses in your writing, the more tokens you earn back. Text that appears all at once earns nothing.</li>
+        <li><strong>Untended stories fade.</strong> A story nobody reads, buys into or writes in loses value and greys out.</li>
       </ol>
       <p class="note">Everything is stored only in this browser. The sample lines already on the market were written for this project and are marked as samples.</p>
     </div>
@@ -78,11 +78,11 @@
   <!-- WHY -->
   <section class="view" id="view-why" hidden>
     <div class="prose">
-      <h1>Why a market for care</h1>
+      <h1>Why an exchange of reading and writing</h1>
       <p class="lede">The early internet was imagined as a commons. Today it is mostly an attention market. Writers Market keeps the market, but changes what it trades.</p>
       <p>In 1962, J.C.R. Licklider described a "Galactic Network": "a globally interconnected set of computers through which everyone could quickly access data and programs from any site." The Internet Society's history calls the internet "a medium for collaboration and interaction between individuals and their computers without regard for geographic location."</p>
       <p>That medium now measures us in clicks, views and seconds of distraction. And with AI, words themselves have become effortless, which makes them cheap.</p>
-      <p>Writers Market asks visitors to care about one thing: <strong>the act of writing itself</strong>. It restores the cost of a word. That cost is attention, time and craft. Each story grows from a passage that people have kept alive for a century or more, because readers kept choosing to spend attention on it. Adding a line means joining that chain.</p>
+      <p>Writers Market asks visitors to value one thing: <strong>the act of writing itself</strong>. It restores the cost of a word. That cost is attention, time and craft. Each story grows from a passage that people have kept alive for a century or more, because readers kept choosing to spend attention on it. Adding a line means joining that chain.</p>
       <p>What should a visitor feel? Slowed down. What should they notice? The hesitations and deletions inside a single sentence. What should they do? Write one honest line. What should they undo? The habit of letting something else write for them.</p>
       <p class="note">Sources: <a href="https://www.internetsociety.org/internet/history-internet/brief-history-internet/">Internet Society, A Brief History of the Internet</a>. Passages are from public-domain editions; see each story's source link.</p>
     </div>
@@ -94,6 +94,10 @@
   <button class="link-btn" id="reset" type="button">Reset this browser's market</button>
 </footer>
 
+<div class="hud" id="hud" role="status" aria-live="polite" aria-label="Your tokens">
+  <span class="hud-coin" aria-hidden="true">◎</span>
+  <div class="hud-body"><b><span id="hud-n">10</span> tokens</b><small id="hud-sub">Open a story to earn by reading</small><span class="hud-track"><i id="hud-bar"></i></span></div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="app.js"></script>

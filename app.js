@@ -1,4 +1,4 @@
-// Writers Market — a stock market for stories where the only currency is care.
+// Writers Market — a stock market for stories where the only currency is reading and writing.
 // Everything is stored in this browser (localStorage). No server, no AI, no tracking.
 {
 "use strict";
@@ -8,52 +8,68 @@ const STORIES = [
   { id: "errand", title: "The Errand", author: "Virginia Woolf", work: "Mrs Dalloway", year: 1925,
     text: "Mrs. Dalloway said she would buy the flowers herself.",
     why: "Woolf turns a small errand into a whole day of noticing. Nothing dramatic happens, and that is the point: ordinary attention is enough for literature.",
-    rule: { prompt: "One sentence about a small errand you did this week, and one thing you noticed on the way.", min: 8, max: 30, oneSentence: true },
     src: "https://www.gutenberg.org/ebooks/search/?query=Mrs+Dalloway" },
   { id: "feathers", title: "The Thing with Feathers", author: "Emily Dickinson", work: "Poems, Second Series", year: 1891,
     text: "“Hope” is the thing with feathers –\nThat perches in the soul –\nAnd sings the tune without the words –\nAnd never stops – at all –",
-    why: "Dickinson published almost nothing in her lifetime. These lines survived because readers kept choosing to care for them after she was gone.",
-    rule: { prompt: "Name something you hope for without using the word “hope.”", min: 4, max: 12, banned: ["hope", "hoping", "hoped"], show: ["hope"] },
+    why: "Dickinson published almost nothing in her lifetime. These lines survived because readers kept choosing to return to them after she was gone.",
     src: "https://www.gutenberg.org/ebooks/search/?query=Emily+Dickinson+poems" },
   { id: "grass", title: "A Spear of Summer Grass", author: "Walt Whitman", work: "Song of Myself, Leaves of Grass", year: 1892,
     text: "I loafe and invite my soul,\nI lean and loafe at my ease observing a spear of summer grass.",
     why: "Whitman treats idle looking as a serious act. Before you write, look up from the screen for a moment.",
-    rule: { prompt: "Look away from the screen. Describe one thing you can observe right now, through one sense.", min: 6, max: 25 },
     src: "https://www.gutenberg.org/ebooks/search/?query=Leaves+of+Grass" },
   { id: "where", title: "Where the Mind Is Without Fear", author: "Rabindranath Tagore", work: "Gitanjali, 35", year: 1912,
     text: "Where the mind is without fear and the head is held high;\nWhere knowledge is free;\nWhere the world has not been broken up into fragments by narrow domestic walls;",
     why: "Tagore wrote this as a prayer for his country, and it became one of the most quoted poems of the twentieth century. It asks what a free shared space would look like.",
-    rule: { prompt: "Begin with “Where” and describe the world, or the internet, you want.", min: 6, max: 30, startsWith: "where" },
     src: "https://www.gutenberg.org/ebooks/search/?query=Gitanjali" },
   { id: "fatal", title: "Lo fatal", author: "Rubén Darío", work: "Cantos de vida y esperanza", year: 1905,
     text: "Dichoso el árbol, que es apenas sensitivo,\ny más la piedra dura porque esa ya no siente,",
     tr: "Lucky the tree, which can barely feel, / and luckier the hard stone, because it no longer feels. (Translation for this site.)",
     why: "Darío, from Nicaragua, changed how poetry sounds in Spanish. Here he envies things that cannot feel, which is another way of saying how much he does.",
-    rule: { prompt: "In any language, write about something that cannot feel, and what it is spared.", min: 5, max: 25 },
     src: "https://www.gutenberg.org/ebooks/search/?query=Ruben+Dario" },
   { id: "sincero", title: "Un hombre sincero", author: "José Martí", work: "Versos sencillos", year: 1891,
     text: "Yo soy un hombre sincero\nde donde crece la palma,\ny antes de morirme quiero\nechar mis versos del alma.",
     tr: "I am an honest man / from where the palm tree grows, / and before I die I want / to pour out the verses of my soul. (Translation for this site.)",
     why: "Martí's simple verses became a song sung far beyond Cuba. He chose plain words on purpose, so anyone could carry them.",
-    rule: { prompt: "Say where you come from in one honest line.", min: 4, max: 20 },
     src: "https://www.gutenberg.org/ebooks/search/?query=Jose+Marti" },
   { id: "summer", title: "A Summer's Day", author: "William Shakespeare", work: "Sonnet 18", year: 1609,
     text: "Shall I compare thee to a summer’s day?\nThou art more lovely and more temperate:",
     why: "Shakespeare's sonnet ends by claiming that the poem itself will keep its subject alive. Four hundred years of readers have proved him right.",
-    rule: { prompt: "Compare someone you love to something that is not a season.", min: 5, max: 20, banned: ["summer", "spring", "winter", "autumn"] },
     src: "https://www.gutenberg.org/ebooks/search/?query=Shakespeare+sonnets" }
 ];
 
-// Sample lines written for this project, with simulated writing histories. [author, text, days ago]
+// Sample lines written for this project. Each has a key (k), a parent (p: null = continues the passage),
+// an author, the text, days ago, and starting votes. Different parents make branches.
 const SEEDS = {
-  errand: [["M.L.", "I walked to the pharmacy for my mother and saw a boy teaching his sister to whistle.", 0.6], ["A.R.", "Returning library books, I noticed someone had pressed a leaf inside one.", 1.4]],
-  feathers: [["T.K.", "That my grandfather remembers my name next summer.", 0.9], ["J.P.", "A letter, handwritten, arriving for no reason.", 2.1]],
-  grass: [["S.O.", "Rain on the window, uneven, like someone deciding whether to knock.", 0.3]],
-  where: [["R.D.", "Where a sentence is read slowly before anyone replies to it.", 1.1], ["L.M.", "Where the feed ends and you are allowed to be finished.", 1.8]],
-  fatal: [["C.V.", "La silla no siente la espera; por eso nunca se cansa.", 3.5]],
-  sincero: [["E.H.", "From a kitchen where three languages argued over one pot.", 6.2]],
-  summer: [["N.B.", "You are the second cup of coffee, the one I actually taste.", 4.4]]
+  errand: [
+    { k: "a", p: null, who: "M.L.", text: "I walked to the pharmacy for my mother and saw a boy teaching his sister to whistle.", ago: 0.6, votes: 9 },
+    { k: "b", p: null, who: "A.R.", text: "Returning library books, I noticed someone had pressed a leaf inside one.", ago: 1.4, votes: 6 },
+    { k: "c", p: "a", who: "D.F.", text: "She never got the note right, but he clapped every time anyway.", ago: 0.4, votes: 4 },
+    { k: "d", p: "a", who: "K.S.", text: "I bought the medicine and forgot, for a whole block, why I was in a hurry.", ago: 0.2, votes: 2 },
+    { k: "e", p: "b", who: "Y.T.", text: "I left it there, for the next reader to find.", ago: 0.9, votes: 3 }],
+  feathers: [
+    { k: "a", p: null, who: "T.K.", text: "That my grandfather remembers my name next summer.", ago: 0.9, votes: 11 },
+    { k: "b", p: null, who: "J.P.", text: "A letter, handwritten, arriving for no reason.", ago: 2.1, votes: 5 },
+    { k: "c", p: "a", who: "R.M.", text: "And that I remember to visit before he has to try.", ago: 0.5, votes: 6 }],
+  grass: [
+    { k: "a", p: null, who: "S.O.", text: "Rain on the window, uneven, like someone deciding whether to knock.", ago: 0.3, votes: 7 },
+    { k: "b", p: null, who: "B.N.", text: "The fridge hums a note I only notice when it stops.", ago: 1.2, votes: 4 },
+    { k: "c", p: "a", who: "I.W.", text: "I didn't answer. I wanted to hear how it would decide.", ago: 0.2, votes: 3 }],
+  where: [
+    { k: "a", p: null, who: "R.D.", text: "Where a sentence is read slowly before anyone replies to it.", ago: 1.1, votes: 8 },
+    { k: "b", p: null, who: "L.M.", text: "Where the feed ends and you are allowed to be finished.", ago: 1.8, votes: 7 },
+    { k: "c", p: "b", who: "O.A.", text: "Where finishing is not the same as falling behind.", ago: 0.7, votes: 2 }],
+  fatal: [
+    { k: "a", p: null, who: "C.V.", text: "La silla no siente la espera; por eso nunca se cansa.", ago: 3.5, votes: 3 }],
+  sincero: [
+    { k: "a", p: null, who: "E.H.", text: "From a kitchen where three languages argued over one pot.", ago: 6.2, votes: 2 }],
+  summer: [
+    { k: "a", p: null, who: "N.B.", text: "You are the second cup of coffee, the one I actually taste.", ago: 4.4, votes: 4 },
+    { k: "b", p: "a", who: "G.H.", text: "Not the one that wakes me, the one I sit down for.", ago: 4.0, votes: 1 }]
 };
+const BUY = 5;              // tokens to buy (vote for) a continuation
+const READ_MS = 10000;      // reading time that earns one token
+const FONTS = { serif: ["Serif", '"Newsreader", Georgia, serif'], display: ["Display", '"Fraunces", Georgia, serif'], sans: ["Sans", '"Inter Tight", system-ui, sans-serif'], hand: ["Handwritten", '"Caveat", cursive'], type: ["Typewriter", '"Courier Prime", "Courier New", monospace'] };
+const COLORS = { ink: "Ink", care: "Vermilion", pen: "Pen blue", moss: "Moss", plum: "Plum" };
 
 // ---------- helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -65,12 +81,13 @@ const DAY = 864e5;
 function rng(seed) { let s = 0; for (const c of seed) s = (s * 31 + c.charCodeAt(0)) >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 
 // ---------- storage ----------
-const KEY = "writers-market-v1";
+const KEY = "writers-market-v2";
 const store = {
   load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } },
   save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 };
-let S = Object.assign({ lines: {}, under: {}, dwell: {}, wrote: {}, tended: {} }, store.load());
+const FRESH = () => ({ lines: {}, votes: {}, owned: {}, path: {}, dwell: {}, tended: {}, tokens: 10, earn: 0 });
+let S = Object.assign(FRESH(), store.load());
 
 // ---------- writing process ----------
 // A history is a list of [ms since start, text snapshot]. Stats come from it.
@@ -110,18 +127,19 @@ function synth(text, r) { // a plausible human writing history for sample lines
 const NOW = Date.now();
 function allLines(id) {
   const r = rng(id);
-  const seeds = (SEEDS[id] || []).map(([who, text, ago], i) => {
-    const hist = synth(text, r);
-    return { who, text, hist, ts: NOW - ago * DAY, sample: true, key: `${id}-s${i}`, st: stats(hist) };
+  const seeds = (SEEDS[id] || []).map(d => {
+    const hist = synth(d.text, r);
+    return { key: `${id}-${d.k}`, parent: d.p ? `${id}-${d.p}` : null, who: d.who, text: d.text, hist, ts: NOW - d.ago * DAY, sample: true, base: d.votes, st: stats(hist) };
   });
-  return seeds.concat((S.lines[id] || []).map((l, i) => ({ ...l, key: `${id}-u${i}`, st: stats(l.hist, l.flag) })));
+  const mine = (S.lines[id] || []).map(l => ({ ...l, base: 0, st: stats(l.hist, l.flag) }));
+  return seeds.concat(mine).map(l => ({ ...l, votes: l.base + (S.votes[l.key] || 0) }));
 }
 function lastTended(id) { return Math.max(0, ...allLines(id).map(l => l.ts), S.tended[id] || 0); }
 function price(id) {
   const ls = allLines(id);
   let p = 100 + ls.reduce((a, l) => a + lineValue(l.st), 0);
   p += (S.dwell[id] || 0) / 1000 * 0.05;
-  p += ls.filter(l => S.under[l.key]).length * 4;
+  p += ls.reduce((a, l) => a + l.votes, 0) * 1.5;
   const idle = (Date.now() - lastTended(id)) / DAY;
   p -= Math.min(Math.max(idle - 1, 0) * 3, 30);
   return p;
@@ -162,7 +180,7 @@ function renderMarket() {
       <div class="row"><span class="by">${esc(s.author)} · ${s.year}</span><span class="chg ${c >= 0 ? "up" : "dn"}">${c >= 0 ? "▲" : "▼"} ${fmt(Math.abs(c))}</span></div>
       <svg class="spark" data-id="${s.id}" preserveAspectRatio="none" aria-hidden="true"></svg>
       <blockquote>${esc(s.text.split("\n")[0])}</blockquote>
-      <div class="meta"><span>${ls.length} line${ls.length === 1 ? "" : "s"}</span>${fading(s.id) ? '<span class="chip dn">Fading · untended</span>' : '<span class="chip up">Tended</span>'}</div>
+      <div class="meta"><span>${ls.length} line${ls.length === 1 ? "" : "s"} · ${ls.filter(l => !l.parent).length} branch${ls.filter(l => !l.parent).length === 1 ? "" : "es"}</span>${fading(s.id) ? '<span class="chip dn">Fading · quiet for days</span>' : '<span class="chip up">Active</span>'}</div>
     </a>`;
   }).join("");
   document.querySelectorAll("#board .spark").forEach(svg => spark(svg, history(svg.dataset.id), 300, 44));
@@ -180,22 +198,27 @@ function renderMarket() {
   if (userLines) $("#hero-count").title = `${userLines} written in this browser`;
 }
 
-// ---------- story page ----------
-let cur = null;          // current story id
-let readMs = 0;          // reading time this visit
-let reachedEnd = false;  // scrolled to the end of the chain
-let need = 20000;        // reading time needed to unlock
-let draft = null;        // { hist, t0, flag }
+// ---------- story page: a tree of continuations ----------
+let cur = null;      // current story id
+let draft = null;    // { t0, hist, flag }
 let replaying = null;
+
+function pathOf(id) { // the lines you have bought, in order; drop anything that no longer fits
+  const ls = allLines(id), byKey = Object.fromEntries(ls.map(l => [l.key, l]));
+  const out = []; let parent = null;
+  for (const k of S.path[id] || []) { const l = byKey[k]; if (!l || l.parent !== parent) break; out.push(l); parent = k; }
+  return out;
+}
+const tipKey = id => { const p = pathOf(id); return p.length ? p[p.length - 1].key : null; };
+const childrenOf = (id, parent) => allLines(id).filter(l => l.parent === parent).sort((a, b) => b.votes - a.votes || b.ts - a.ts);
+const lineStyle = l => `font-family:${(FONTS[l.font] || FONTS.serif)[1]};color:var(--c-${COLORS[l.color] ? l.color : "ink"})`;
 
 function renderStory(id) {
   const s = STORIES.find(x => x.id === id);
   if (!s) { location.hash = "market"; return; }
-  cur = id; readMs = 0; reachedEnd = false; draft = null;
-  const ls = allLines(id);
-  const textWords = words(s.text) + ls.reduce((a, l) => a + words(l.text), 0);
-  need = Math.min(Math.max(10000 + textWords * 220, 15000), 45000);
-  const c = change(id);
+  if (cur !== id) draft = null;
+  cur = id;
+  const c = change(id), path = pathOf(id), tip = tipKey(id), kids = childrenOf(id, tip);
   const el = $("#story");
   el.className = "story" + (fading(id) ? " fading" : "");
   el.innerHTML = `
@@ -203,58 +226,64 @@ function renderStory(id) {
       <header class="story-head"><h1>${esc(s.title)}</h1><p class="by">Opens from ${esc(s.author)}, <em>${esc(s.work)}</em> (${s.year}) · public domain</p></header>
       <blockquote class="passage"><p>${esc(s.text)}</p>${s.tr ? `<p class="tr">${esc(s.tr)}</p>` : ""}<cite><a href="${s.src}" target="_blank" rel="noopener">Read the full work on Project Gutenberg ↗</a></cite></blockquote>
       <p class="why-note">${esc(s.why)}</p>
-      <h2 class="chain-h">The chain</h2>
-      <p class="chain-sub">Tap a line to underline it. Underlined lines raise the story's price. Press replay to watch how a line was written.</p>
-      <ol class="chain" id="chain">${ls.map(lineHTML).join("")}</ol>
-      <div id="end-sentinel" aria-hidden="true"></div>
+
+      <h2 class="chain-h">Your path</h2>
+      ${path.length ? `<ol class="chain" id="chain">${path.map((l, i) => lineHTML(l, i)).join("")}</ol>`
+        : `<p class="chain-sub">You haven't bought into this story yet. Pick a continuation below, or write the first line after the passage.</p>`}
+
+      <h2 class="chain-h">${kids.length ? `Continuations from here <span class="count">${kids.length}</span>` : "No continuations here yet"}</h2>
+      ${kids.length ? `<p class="chain-sub">Buy a continuation for ${BUY} tokens. It gets your vote and joins your path, and then you can write after it.</p>
+      <div class="opts">${kids.map(optHTML).join("")}</div>` : `<p class="chain-sub">Nobody has continued from this point. Yours would be the first line.</p>`}
+
       <div id="desk-slot"></div>
     </div>
     <aside>
-      <div class="panel"><h2>Care price</h2><span class="price" id="sp-price">${fmt(price(id))}</span> <span class="chg ${c >= 0 ? "up" : "dn"}">${c >= 0 ? "▲" : "▼"} ${fmt(Math.abs(c))}</span><svg class="spark" id="sp-spark" preserveAspectRatio="none" aria-hidden="true"></svg>
-        <p>${fading(id) ? "Fading: nobody has tended this story in days. A slow reading or a new line will lift it." : "Tended recently."}</p></div>
-      <div class="panel"><h2>Your attention here</h2><p id="sp-dwell"></p></div>
+      <div class="panel"><h2>Price</h2><span class="price" id="sp-price">${fmt(price(id))}</span> <span class="chg ${c >= 0 ? "up" : "dn"}">${c >= 0 ? "▲" : "▼"} ${fmt(Math.abs(c))}</span><svg class="spark" id="sp-spark" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <p>${fading(id) ? "Fading: nobody has read or written here in days." : "Active recently."} ${allLines(id).length} lines across all branches.</p></div>
+      <div class="panel"><h2>Earning by reading</h2><p id="sp-dwell"></p></div>
     </aside>`;
   spark($("#sp-spark"), history(id));
   updateDwell();
   renderDesk();
-  new IntersectionObserver((en, obs) => { if (en[0].isIntersecting) { reachedEnd = true; obs.disconnect(); renderDesk(); } }).observe($("#end-sentinel"));
-  window.scrollTo(0, 0);
 }
-function lineHTML(l) {
-  const st = l.st;
-  const info = st.noProcess ? "no visible writing process" : `${st.sec}s writing · ${st.revisions} revision${st.revisions === 1 ? "" : "s"} · ${st.pauses} pause${st.pauses === 1 ? "" : "s"}`;
-  return `<li class="ln${st.noProcess ? " flag" : ""}${l.sample ? " sample" : ""}" data-key="${l.key}">
-    <p class="ln-text${S.under[l.key] ? " under" : ""}" tabindex="0" role="button" aria-pressed="${!!S.under[l.key]}">${esc(l.text)}</p>
-    <div class="meta"><span class="who">${esc(l.who || "Anonymous")}</span><span>${info}</span><span>+${fmt(lineValue(st))}</span><button type="button" data-replay="${l.key}">▶ Replay writing</button></div></li>`;
+function info(st) { return st.noProcess ? "no visible writing process" : `${st.sec}s writing · ${st.revisions} revision${st.revisions === 1 ? "" : "s"} · ${st.pauses} pause${st.pauses === 1 ? "" : "s"}`; }
+function lineHTML(l, i) {
+  return `<li class="ln${l.st.noProcess ? " flag" : ""}${l.sample ? " sample" : ""}" data-key="${l.key}">
+    <p class="ln-text" style='${lineStyle(l)}'>${esc(l.text)}</p>
+    <div class="meta"><span class="who">${esc(l.who || "Anonymous")}</span><span>${info(l.st)}</span><span>${l.votes} vote${l.votes === 1 ? "" : "s"}</span>
+    <button type="button" data-replay="${l.key}">▶ Replay writing</button><button type="button" data-cut="${i}">Branch from here</button></div></li>`;
+}
+function optHTML(l) {
+  const owned = !!S.owned[l.key], n = childrenOf(cur, l.key).length;
+  return `<div class="opt" data-key="${l.key}">
+    <p class="ln-text" style='${lineStyle(l)}'>${esc(l.text)}</p>
+    <div class="meta"><span class="who">${esc(l.who || "Anonymous")}</span><span>${l.votes} vote${l.votes === 1 ? "" : "s"}</span><span>${n} continuation${n === 1 ? "" : "s"} after it</span><button type="button" data-replay="${l.key}">▶ Replay</button></div>
+    <button class="btn ${owned ? "ghost" : ""}" type="button" data-buy="${l.key}">${owned ? "Owned · follow this path" : `Buy · ${BUY} tokens`}</button></div>`;
 }
 
 function renderDesk() {
   const slot = $("#desk-slot"); if (!slot || !cur) return;
-  const s = STORIES.find(x => x.id === cur);
-  if (S.wrote[cur] === today()) {
-    slot.innerHTML = `<div class="done"><h2>You've added your line today.</h2><p>One line per story per day. Scarcity is the point. Come back tomorrow, or go tend a story that is fading.</p></div>`;
-    return;
-  }
-  if (!(readMs >= need && reachedEnd)) {
-    const pct = Math.min(readMs / need, 1) * 100;
-    slot.innerHTML = `<div class="gate"><h2>Read first. The desk unlocks after.</h2>
-      <div class="bar"><i style="width:${pct}%"></i></div>
-      <p class="ui">${Math.floor(readMs / 1000)}s of ${Math.round(need / 1000)}s read${reachedEnd ? "" : " · scroll to the end of the chain"}. Time only counts while this tab is open and in view.</p></div>`;
-    return;
-  }
   if ($("#desk")) return;
+  const tip = tipKey(cur), after = tip ? allLines(cur).find(l => l.key === tip) : null;
   slot.innerHTML = `<form class="desk" id="desk" autocomplete="off">
-    <h2>Your line</h2>
-    <p class="constraint">${esc(s.rule.prompt)}</p>
+    <h2>Write what comes next</h2>
+    <p class="constraint">${after ? `Continuing after “${esc(after.text.length > 70 ? after.text.slice(0, 70) + "…" : after.text)}”` : "Continuing straight after the passage."}</p>
+    <div class="styler">
+      <fieldset><legend>Font</legend>${Object.entries(FONTS).map(([k, [name, css]], i) => `<label class="pill"><input type="radio" name="w-font" value="${k}" ${i ? "" : "checked"}><span style='font-family:${css}'>${name}</span></label>`).join("")}</fieldset>
+      <fieldset><legend>Color</legend>${Object.entries(COLORS).map(([k, name], i) => `<label class="swatch" title="${name}"><input type="radio" name="w-color" value="${k}" ${i ? "" : "checked"}><span style="background:var(--c-${k})"></span><em>${name}</em></label>`).join("")}</fieldset>
+    </div>
     <label for="w-text">Write it here, by hand. Pasting is refused.</label>
-    <textarea id="w-text" spellcheck="true" aria-describedby="w-checks"></textarea>
-    <div class="live" aria-live="off"><div><b id="lv-sec">0s</b><span>writing time</span></div><div><b id="lv-rev">0</b><span>revisions</span></div><div><b id="lv-pau">0</b><span>pauses</span></div><div><b id="lv-val">0.00</b><span>line value</span></div></div>
+    <textarea id="w-text" spellcheck="true"></textarea>
+    <div class="live" aria-live="off"><div><b id="lv-sec">0s</b><span>writing time</span></div><div><b id="lv-rev">0</b><span>revisions</span></div><div><b id="lv-pau">0</b><span>pauses</span></div><div><b id="lv-tok">+0</b><span>tokens you'll earn</span></div></div>
     <ul class="checks" id="w-checks"></ul>
     <label for="w-who">Sign it (initials or a name)</label>
     <input id="w-who" maxlength="24" placeholder="Anonymous">
-    <p><button class="btn" id="w-go" type="submit" disabled>Add my line to the chain</button></p>
+    <p><button class="btn" id="w-go" type="submit" disabled>Add my line</button></p>
   </form>`;
   const ta = $("#w-text");
+  const applyStyle = () => { const f = document.querySelector("[name=w-font]:checked").value, c = document.querySelector("[name=w-color]:checked").value; ta.style.fontFamily = FONTS[f][1]; ta.style.color = `var(--c-${c})`; };
+  $("#desk").addEventListener("change", e => { if (e.target.name === "w-font" || e.target.name === "w-color") applyStyle(); });
+  applyStyle();
   ta.addEventListener("paste", e => { e.preventDefault(); if (draft) draft.flag = true; toast("Pasting is refused here. Write it yourself."); });
   ta.addEventListener("drop", e => { e.preventDefault(); toast("Dropping text is refused here."); });
   ta.addEventListener("input", () => {
@@ -266,14 +295,10 @@ function renderDesk() {
   $("#desk").addEventListener("submit", e => { e.preventDefault(); publish(); });
   liveUpdate();
 }
+const reward = st => Math.round(st.score / 10);
 function checks(text) {
-  const r = STORIES.find(x => x.id === cur).rule, n = words(text), lo = text.toLowerCase();
-  const out = [[`${r.min}–${r.max} words (now ${n})`, n >= r.min && n <= r.max]];
-  if (r.banned) { const sh = r.show || r.banned; out.push([`Without the word${sh.length > 1 ? "s" : ""} “${sh.join("”, “")}”`, !r.banned.some(b => new RegExp(`\\b${b}\\b`).test(lo))]); }
-  if (r.startsWith) out.push([`Begins with “Where”`, lo.trim().startsWith(r.startsWith)]);
-  if (r.oneSentence) out.push(["One sentence", (text.trim().match(/[.!?](\s|$)/g) || []).length <= 1]);
-  out.push(["Written with a visible process (time, pauses or revisions)", !!draft && !stats(draft.hist, draft.flag).noProcess]);
-  return out;
+  const n = words(text);
+  return [[`3–60 words (now ${n})`, n >= 3 && n <= 60], ["Written with a visible process (time, pauses or revisions)", !!draft && !stats(draft.hist, draft.flag).noProcess]];
 }
 function liveUpdate() {
   const ta = $("#w-text"); if (!ta) return;
@@ -281,82 +306,102 @@ function liveUpdate() {
   $("#lv-sec").textContent = st.sec + "s";
   $("#lv-rev").textContent = st.revisions;
   $("#lv-pau").textContent = st.pauses;
-  $("#lv-val").textContent = fmt(lineValue(st));
+  $("#lv-tok").textContent = "+" + reward(st);
   const cs = checks(ta.value);
   $("#w-checks").innerHTML = cs.map(([t, ok]) => `<li class="${ok ? "ok" : ""}">${esc(t)}</li>`).join("");
   $("#w-go").disabled = !cs.every(c => c[1]);
 }
 function publish() {
-  const ta = $("#w-text"); if (!draft || !ta) return;
-  if (!checks(ta.value).every(c => c[1])) return;
-  const line = { who: $("#w-who").value.trim() || "Anonymous", text: ta.value.trim(), hist: draft.hist, flag: draft.flag, ts: Date.now() };
-  (S.lines[cur] = S.lines[cur] || []).push(line);
-  S.wrote[cur] = today();
-  S.tended[cur] = Date.now();
-  store.save();
-  const v = lineValue(stats(line.hist, line.flag));
-  const id = cur; renderStory(id);
-  toast(`Your line is on the chain. +${fmt(v)} care.`);
+  const ta = $("#w-text"); if (!draft || !ta || !checks(ta.value).every(c => c[1])) return;
+  const id = cur, n = (S.lines[id] || []).length;
+  const line = { key: `${id}-u${n}`, parent: tipKey(id), who: $("#w-who").value.trim() || "Anonymous", text: ta.value.trim(), hist: draft.hist, flag: draft.flag, ts: Date.now(),
+    font: document.querySelector("[name=w-font]:checked").value, color: document.querySelector("[name=w-color]:checked").value };
+  (S.lines[id] = S.lines[id] || []).push(line);
+  S.owned[line.key] = 1;
+  S.path[id] = pathOf(id).map(l => l.key).concat([line.key]);
+  S.tended[id] = Date.now();
+  const got = reward(stats(line.hist, line.flag));
+  addTokens(got);
+  store.save(); draft = null;
+  renderStory(id);
+  toast(got ? `Your line is in. +${got} tokens for the work you put into it.` : "Your line is in.");
   const last = document.querySelector("#chain .ln:last-child"); if (last) last.scrollIntoView({ block: "center" });
 }
+function buy(key) {
+  const id = cur;
+  if (!S.owned[key]) {
+    if (S.tokens < BUY) { toast(`You need ${BUY} tokens. Keep reading to earn more.`); bumpHud(true); return; }
+    addTokens(-BUY);
+    S.owned[key] = 1;
+    S.votes[key] = (S.votes[key] || 0) + 1;
+    toast(`Bought. Your vote is in, and the line joins your path.`);
+  }
+  S.path[id] = pathOf(id).map(l => l.key).concat([key]);
+  S.tended[id] = Date.now();
+  store.save();
+  renderStory(id);
+  const last = document.querySelector("#chain .ln:last-child"); if (last) last.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+function cut(i) { S.path[cur] = pathOf(cur).slice(0, i + 1).map(l => l.key); store.save(); renderStory(cur); toast("Path cut back. Choose a different continuation, or write your own here."); }
 
 function replay(key) {
   const l = allLines(cur).find(x => x.key === key); if (!l) return;
   const p = document.querySelector(`[data-key="${key}"] .ln-text`); if (!p) return;
-  if (replaying) clearTimeout(replaying.t);
+  if (replaying) { clearTimeout(replaying.t); replaying.done(); }
   const h = l.hist; let i = 0;
+  const done = () => { p.classList.remove("typing"); p.textContent = l.text; replaying = null; };
   p.classList.add("typing");
   const step = () => {
-    p.textContent = h[i][1];
-    i++;
-    if (i < h.length) { const gap = Math.min(h[i][0] - h[i - 1][0], 1400) / 1.4; replaying = { t: setTimeout(step, gap) }; }
-    else { p.classList.remove("typing"); p.textContent = l.text; replaying = null; }
+    p.textContent = h[i][1]; i++;
+    if (i < h.length) replaying = { t: setTimeout(step, Math.min(h[i][0] - h[i - 1][0], 1400) / 1.4), done };
+    else done();
   };
   step();
 }
 
-function toggleUnder(key) {
-  if (S.under[key]) delete S.under[key]; else S.under[key] = 1;
-  S.tended[cur] = Date.now(); store.save();
-  const p = document.querySelector(`[data-key="${key}"] .ln-text`);
-  p.classList.toggle("under", !!S.under[key]); p.setAttribute("aria-pressed", !!S.under[key]);
-  $("#sp-price").textContent = fmt(price(cur));
+// ---------- tokens ----------
+function addTokens(n) { S.tokens = Math.max(0, S.tokens + n); renderHud(); if (n) bumpHud(n < 0, n); }
+function renderHud() {
+  $("#hud-n").textContent = S.tokens;
+  $("#hud-bar").style.width = Math.min(S.earn / READ_MS, 1) * 100 + "%";
+  $("#hud-sub").textContent = cur ? "Reading earns 1 token every 10s" : "Open a story to earn by reading";
 }
-
+function bumpHud(neg, n) {
+  const h = $("#hud"); h.classList.remove("bump", "neg"); void h.offsetWidth; h.classList.add("bump"); if (neg) h.classList.add("neg");
+  if (n) { const f = document.createElement("span"); f.className = "hud-float" + (n < 0 ? " neg" : ""); f.textContent = (n > 0 ? "+" : "") + n; h.appendChild(f); setTimeout(() => f.remove(), 1200); }
+}
 function updateDwell() {
   const el = $("#sp-dwell"); if (!el) return;
   const total = Math.round((S.dwell[cur] || 0) / 1000);
-  el.textContent = `${Math.floor(total / 60)}m ${total % 60}s of reading recorded here. Every minute of slow reading adds to this story's price.`;
+  el.textContent = `${Math.floor(total / 60)}m ${total % 60}s spent reading this story. Every 10 seconds of reading earns you a token, and adds to the story's price.`;
 }
 
 document.addEventListener("click", e => {
   const r = e.target.closest("[data-replay]"); if (r) { replay(r.dataset.replay); return; }
-  const t = e.target.closest(".ln-text"); if (t) toggleUnder(t.closest(".ln").dataset.key);
-});
-document.addEventListener("keydown", e => {
-  if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("ln-text")) { e.preventDefault(); toggleUnder(e.target.closest(".ln").dataset.key); }
+  const b = e.target.closest("[data-buy]"); if (b) { buy(b.dataset.buy); return; }
+  const c = e.target.closest("[data-cut]"); if (c) cut(+c.dataset.cut);
 });
 
-// ---------- clock: reading time, drift, fading ----------
+// ---------- clock: reading earns tokens, prices drift ----------
 let lastTick = Date.now(), saveAt = 0;
 setInterval(() => {
   const now = Date.now(), dt = Math.min(now - lastTick, 2000); lastTick = now;
   if (cur && !document.hidden && document.hasFocus()) {
-    readMs += dt;
     S.dwell[cur] = (S.dwell[cur] || 0) + dt;
+    S.earn += dt;
+    if (S.earn >= READ_MS) { S.earn -= READ_MS; addTokens(1); }
     if (S.dwell[cur] > 30000) S.tended[cur] = Math.max(S.tended[cur] || 0, now - 1);
     if (now - saveAt > 5000) { store.save(); saveAt = now; }
     updateDwell();
-    if (!$("#desk")) renderDesk();
     const sp = $("#sp-price"); if (sp) sp.textContent = fmt(price(cur));
   }
+  renderHud();
   if (draft) liveUpdate();
 }, 1000);
-// prices drift slowly so the market feels alive even when nobody is writing
 setInterval(() => {
   for (const s of STORIES) { const h = history(s.id); HIST[s.id] = h.slice(1, -1).concat([h[h.length - 1] + (Math.random() - 0.5) * 0.6]); }
   renderTicker();
-  if (!cur) renderMarket();
+  if (!cur && !$("#view-market").hidden) renderMarket();
 }, 6000);
 
 // ---------- routing ----------
@@ -373,10 +418,11 @@ function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.ad
 
 $("#reset").addEventListener("click", () => {
   const b = $("#reset");
-  if (b.dataset.armed) { S = { lines: {}, under: {}, dwell: {}, wrote: {}, tended: {} }; store.save(); Object.keys(HIST).forEach(k => delete HIST[k]); b.textContent = "Reset this browser's market"; delete b.dataset.armed; route(); renderTicker(); toast("Market reset in this browser."); }
+  if (b.dataset.armed) { S = FRESH(); store.save(); Object.keys(HIST).forEach(k => delete HIST[k]); b.textContent = "Reset this browser's market"; delete b.dataset.armed; route(); renderTicker(); renderHud(); toast("Market reset in this browser."); }
   else { b.dataset.armed = 1; b.textContent = "Click again to erase your lines and reading time"; setTimeout(() => { delete b.dataset.armed; b.textContent = "Reset this browser's market"; }, 4000); }
 });
 
 renderTicker();
 route();
+renderHud();
 }
