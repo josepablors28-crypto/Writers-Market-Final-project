@@ -171,10 +171,10 @@ function synth(text, r) { // a plausible human writing history for the sample li
 
 // ---------- market data ----------
 const NOW = Date.now();
-const allStories = () => STORIES.concat(S.mine.map(m => ({ ...m, work: "an original story", year: new Date(m.ts).getFullYear(), own: true })));
+const allStories = () => STORIES.concat(dailyStories(), S.mine.map(m => ({ ...m, work: "an original story", year: new Date(m.ts).getFullYear(), own: true })));
 const storyOf = id => allStories().find(s => s.id === id);
 const mineStory = id => S.mine.find(m => m.id === id);
-const created = id => { const m = mineStory(id); return m ? m.ts : 0; };
+const created = id => { const m = mineStory(id); if (m) return m.ts; if (id.startsWith("daily-")) { const k = id.slice(6); return new Date(+k.slice(0, 4), +k.slice(4, 6) - 1, +k.slice(6)).getTime(); } return 0; };
 const writerOf = l => (l.mine ? ME : l.who);
 function allLines(id) {
   const r = rng(id);
@@ -237,7 +237,8 @@ function renderTicker() {
   $("#ticker").innerHTML = items + items;
 }
 function renderMarket() {
-  const chips = ["All", ...GENRES, "Reader-published"];
+  renderDaily();
+  const chips = ["All", "Daily line", ...GENRES, "Reader-published"];
   $("#filters").innerHTML = chips.map(g => `<button type="button" class="fchip" data-genre="${esc(g)}" aria-pressed="${filter === g}">${esc(g)}</button>`).join("");
   let list = allStories().filter(s => filter === "All" || (filter === "Reader-published" ? s.own : s.genre === filter));
   const key = { price: s => -price(s.id), rising: s => -change(s.id), lines: s => -allLines(s.id).length, recent: s => -lastActive(s.id), oldest: s => s.year }[sortBy];
@@ -302,7 +303,7 @@ function renderStory(id) {
   el.className = "story" + (fading(id) ? " fading" : "");
   el.innerHTML = `
     <div class="story-main">
-      <header class="story-head"><p class="genre">${esc(s.genre)}</p><h1>${esc(s.title)}</h1>
+      <header class="story-head">${!own && authorId(s) ? cameo(authorId(s), "head") : ""}<p class="genre">${esc(s.genre)}</p><h1>${esc(s.title)}</h1>
         <p class="by">${own ? `An original story by ${esc(s.author)} · ${new Date(s.ts).toLocaleDateString()}` : `Opens from ${esc(s.author)}, <em>${esc(s.work)}</em> (${s.year}) · public domain`}</p></header>
       <blockquote class="passage"><p style='${own ? lineStyle(s) : ""}'>${esc(s.text)}</p>${s.tr ? `<p class="tr">${esc(s.tr)}</p>` : ""}
         ${own ? `<cite>${info(stats(s.hist, s.flag))} · <button type="button" class="linkish" data-replay="story">▶ Replay writing</button></cite>` : `<cite><a href="${s.src}" target="_blank" rel="noopener">Read the full work on Project Gutenberg ↗</a></cite>`}</blockquote>
@@ -422,11 +423,13 @@ function publishLine() {
   (S.lines[id] = S.lines[id] || []).push(line);
   S.owned[line.key] = 1;
   S.path[id] = pathOf(id).map(l => l.key).concat([line.key]);
-  const got = reward(stats(line.hist, line.flag));
+  let got = reward(stats(line.hist, line.flag));
+  const isDaily = id === "daily-" + dayKey() && !(S.dailyBonus || {})[id];
+  if (isDaily) { S.dailyBonus = S.dailyBonus || {}; S.dailyBonus[id] = 1; got += DAILY_BONUS; }
   addTokens(got);
   dropDraft(); store.save(); draft = null;
   renderStory(id);
-  toast(got ? `Your line is in. +${got} tokens for the work you put into it.` : "Your line is in.");
+  toast(isDaily ? `Today's line is yours. +${got} tokens, including the ${DAILY_BONUS}-token daily bonus.` : got ? `Your line is in. +${got} tokens for the work you put into it.` : "Your line is in.");
   const last = document.querySelector("#chain .ln:last-child"); if (last) last.scrollIntoView({ block: "center" });
 }
 function saveDraft() {
@@ -708,6 +711,308 @@ function playWord(word) {
   $("#g-next").addEventListener("click", () => { gi = null; renderGame(); });
 }
 
+const authorId = s => s.a || Object.keys(AUTHORS).find(k => AUTHORS[k].name === s.author);
+
+// ---------- daily first line ----------
+// One famous public-domain opening a day. Continue it for a bonus.
+const DAILY_BONUS = 15;
+const FIRSTS = [
+  { author: "Charles Dickens", a: "dickens", work: "A Tale of Two Cities", year: 1859, genre: "Fiction", text: "It was the best of times, it was the worst of times,", why: "Dickens opens with a sentence that refuses to choose. Every reader since has argued about which kind of times they are living in." },
+  { author: "Leo Tolstoy", a: "tolstoy", work: "Anna Karenina (tr. Constance Garnett)", year: 1901, genre: "Fiction", text: "Happy families are all alike; every unhappy family is unhappy in its own way.", why: "Tolstoy states a rule in the first line and then spends eight hundred pages testing it." },
+  { author: "Charlotte Brontë", a: "bronte", work: "Jane Eyre", year: 1847, genre: "Romance", text: "There was no possibility of taking a walk that day.", why: "A rainy afternoon and a girl stuck indoors. Brontë starts small, from inside one person's frustration." },
+  { author: "Mark Twain", a: "twain", work: "Adventures of Huckleberry Finn", year: 1884, genre: "Adventure", text: "You don't know about me without you have read a book by the name of The Adventures of Tom Sawyer; but that ain't no matter.", why: "Twain let a boy tell the story in his own spoken English, and American literature changed its voice." },
+  { author: "Charles Dickens", a: "dickens", work: "A Christmas Carol", year: 1843, genre: "Fantasy", text: "Marley was dead: to begin with.", why: "Five words, and a ghost story is already underway. Note the colon: the narrator promises there is more to come." },
+  { author: "J. M. Barrie", a: "barrie", work: "Peter and Wendy", year: 1911, genre: "Fantasy", text: "All children, except one, grow up.", why: "Barrie puts the whole book's sadness in the first sentence, then hides it under adventure." },
+  { author: "Mary Shelley", a: "shelley", work: "Frankenstein", year: 1818, genre: "Horror", text: "You will rejoice to hear that no disaster has accompanied the commencement of an enterprise which you have regarded with such evil forebodings.", why: "Frankenstein begins as a letter home. Shelley makes you a reader of someone's private mail before you know what is coming." },
+  { author: "Miguel de Cervantes", a: "cervantes", work: "Don Quixote (tr. John Ormsby)", year: 1885, genre: "Adventure", text: "In a village of La Mancha, the name of which I have no desire to call to mind,", why: "Often called the first modern novel. Cervantes' narrator starts by refusing to tell you something, and you trust him anyway." },
+  { author: "F. Scott Fitzgerald", a: "fitzgerald", work: "The Great Gatsby", year: 1925, genre: "Fiction", text: "In my younger and more vulnerable years my father gave me some advice that I've been turning over in my mind ever since.", why: "Gatsby entered the public domain in 2021. Its narrator begins by looking back, which is what the whole book does." },
+  { author: "James Joyce", a: "joyce", work: "Ulysses", year: 1922, genre: "Fiction", text: "Stately, plump Buck Mulligan came from the stairhead, bearing a bowl of lather on which a mirror and a razor lay crossed.", why: "Ulysses follows one ordinary Dublin day. It begins with a man about to shave." },
+  { author: "Kenneth Grahame", a: "grahame", work: "The Wind in the Willows", year: 1908, genre: "Fantasy", text: "The Mole had been working very hard all the morning, spring-cleaning his little home.", why: "A whole classic begins with a chore that someone is about to abandon." },
+  { author: "L. Frank Baum", a: "baum", work: "The Wonderful Wizard of Oz", year: 1900, genre: "Fantasy", text: "Dorothy lived in the midst of the great Kansas prairies, with Uncle Henry, who was a farmer, and Aunt Em, who was the farmer's wife.", why: "Baum starts plain and gray on purpose, so the color of Oz lands harder." },
+  { author: "Jane Austen", a: "austen", work: "Emma", year: 1815, genre: "Romance", text: "Emma Woodhouse, handsome, clever, and rich, with a comfortable home and happy disposition, seemed to unite some of the best blessings of existence;", why: "Watch the word \"seemed\". Austen warns you in the first sentence that Emma has something to learn." },
+  { author: "Ernest Hemingway", a: "hemingway", work: "The Sun Also Rises", year: 1926, genre: "Fiction", text: "Robert Cohn was once middleweight boxing champion of Princeton.", why: "Hemingway's plain sentences hide their feelings. Ask why the narrator chose to tell you this first." }
+];
+const dayKey = (d = new Date()) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+const dayNum = k => Math.floor(Date.UTC(+k.slice(0, 4), +k.slice(4, 6) - 1, +k.slice(6)) / DAY);
+function dailyStory(k) {
+  const f = FIRSTS[dayNum(k) % FIRSTS.length];
+  const d = new Date(dayNum(k) * DAY);
+  const label = d.toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
+  return { id: "daily-" + k, daily: true, day: k, genre: "Daily line", title: `First line · ${label}`, author: f.author, a: f.a, work: f.work, year: f.year, text: f.text, why: f.why + (k === dayKey() ? ` Today only: your first line here earns a ${DAILY_BONUS}-token bonus.` : ""), src: "https://www.gutenberg.org/ebooks/search/?query=" + encodeURIComponent(f.work.replace(/\s*\(.*\)/, "")) };
+}
+// today's line, plus any past daily lines someone wrote in
+const dailyStories = () => [...new Set([dayKey(), ...Object.keys(S.lines).filter(id => id.startsWith("daily-")).map(id => id.slice(6))])].map(dailyStory);
+function renderDaily() {
+  const s = dailyStory(dayKey()), done = S.dailyBonus && S.dailyBonus[s.id];
+  const n = (S.lines[s.id] || []).length;
+  $("#daily").innerHTML = `${cameo(s.a, "sm")}
+    <div class="daily-text"><p class="genre">Today's first line · from ${esc(s.author)}, <em>${esc(s.work)}</em> (${s.year})</p>
+      <blockquote>${esc(s.text)}</blockquote>
+      <p class="daily-meta">${done ? "✓ You wrote today's line. A new opening arrives at midnight." : `Write the next line by hand and earn <strong>+${DAILY_BONUS} bonus tokens</strong>, on top of what your writing earns. A new opening arrives at midnight.`}${n ? ` · ${n} line${n === 1 ? "" : "s"} written here` : ""}</p></div>
+    <a class="btn" href="#s-${s.id}">${done ? "Read it again" : "Continue it"}</a>`;
+}
+
+// ---------- writer portraits ----------
+// Engraving-style cameo illustrations drawn in SVG. To use a real portrait instead,
+// put a public-domain image at img/authors/<id>.jpg and it will appear over the drawing.
+const HAIR = { dark: "#2e2118", brown: "#5a3d26", auburn: "#7a3f22", gray: "#9a9080", white: "#e8e1d3" };
+const AUTHORS = {
+  shakespeare: { name: "William Shakespeare", life: "1564–1616", hair: "brown", style: "bald", beard: "short", stache: 1, collar: "ruff" },
+  poe: { name: "Edgar Allan Poe", life: "1809–1849", hair: "dark", style: "wavy", stache: 1, collar: "cravat" },
+  dickinson: { name: "Emily Dickinson", life: "1830–1886", hair: "auburn", style: "parted", collar: "high" },
+  woolf: { name: "Virginia Woolf", life: "1882–1941", hair: "brown", style: "lowbun", collar: "dress" },
+  whitman: { name: "Walt Whitman", life: "1819–1892", hair: "gray", style: "short", beard: "long", stache: 1, hat: 1, collar: "open" },
+  tagore: { name: "Rabindranath Tagore", life: "1861–1941", hair: "white", style: "long", beard: "long", stache: 1, collar: "robe" },
+  dario: { name: "Rubén Darío", life: "1867–1916", hair: "dark", style: "wavy", stache: 1, collar: "suit" },
+  marti: { name: "José Martí", life: "1853–1895", hair: "dark", style: "receding", stache: 2, collar: "bow" },
+  austen: { name: "Jane Austen", life: "1775–1817", hair: "brown", style: "cap", collar: "dress" },
+  doyle: { name: "Arthur Conan Doyle", life: "1859–1930", hair: "brown", style: "short", stache: 2, collar: "suit" },
+  wells: { name: "H. G. Wells", life: "1866–1946", hair: "brown", style: "side", stache: 1, collar: "suit" },
+  melville: { name: "Herman Melville", life: "1819–1891", hair: "brown", style: "short", beard: "full", stache: 1, collar: "cravat" },
+  carroll: { name: "Lewis Carroll", life: "1832–1898", hair: "brown", style: "wavy", collar: "bow" },
+  twain: { name: "Mark Twain", life: "1835–1910", hair: "white", style: "wild", stache: 2, collar: "bow" },
+  dickens: { name: "Charles Dickens", life: "1812–1870", hair: "brown", style: "wavy", beard: "goatee", stache: 1, collar: "cravat" },
+  bronte: { name: "Charlotte Brontë", life: "1816–1855", hair: "brown", style: "parted", collar: "high" },
+  shelley: { name: "Mary Shelley", life: "1797–1851", hair: "auburn", style: "parted", collar: "dress" },
+  cervantes: { name: "Miguel de Cervantes", life: "1547–1616", hair: "gray", style: "receding", beard: "goatee", stache: 1, collar: "ruff" },
+  joyce: { name: "James Joyce", life: "1882–1941", hair: "dark", style: "side", stache: 1, glasses: 1, collar: "bow" },
+  tolstoy: { name: "Leo Tolstoy", life: "1828–1910", hair: "gray", style: "receding", beard: "long", stache: 1, collar: "robe" },
+  hemingway: { name: "Ernest Hemingway", life: "1899–1961", hair: "dark", style: "short", stache: 1, collar: "open" },
+  fitzgerald: { name: "F. Scott Fitzgerald", life: "1896–1940", hair: "brown", style: "side", collar: "suit" },
+  barrie: { name: "J. M. Barrie", life: "1860–1937", hair: "dark", style: "side", stache: 2, collar: "suit" },
+  grahame: { name: "Kenneth Grahame", life: "1859–1932", hair: "gray", style: "side", stache: 2, collar: "suit" },
+  baum: { name: "L. Frank Baum", life: "1856–1919", hair: "dark", style: "receding", stache: 2, collar: "suit" }
+};
+function portraitSVG(id) {
+  const p = AUTHORS[id] || {}, h = HAIR[p.hair] || HAIR.brown, skin = "#ecd6b3", coat = "#3a2d22", shirt = "#f6eedf", line = "#3a2a1c";
+  const back = {
+    long: `<path d="M35 58 C31 92 35 112 42 116 L78 116 C85 112 89 92 85 58 Z" fill="${h}"/>`,
+    lowbun: `<path d="M38 70 C34 88 40 98 46 98 L74 98 C80 98 86 88 82 70 Z" fill="${h}"/>`,
+    wild: `<g fill="${h}"><circle cx="38" cy="58" r="11"/><circle cx="82" cy="58" r="11"/><circle cx="44" cy="44" r="12"/><circle cx="76" cy="44" r="12"/><circle cx="60" cy="39" r="13"/></g>`
+  }[p.style] || "";
+  const front = {
+    short: `<path d="M40 66 C37 40 83 40 80 66 C77 52 66 47 60 47 C54 47 43 52 40 66 Z" fill="${h}"/>`,
+    side: `<path d="M40 66 C37 40 83 40 80 66 C78 54 72 49 66 48 L52 54 C46 56 42 60 40 66 Z" fill="${h}"/><path d="M52 54 L66 48" stroke="${skin}" stroke-width=".8"/>`,
+    wavy: `<path d="M37 72 C30 38 90 38 83 72 C82 58 74 50 66 50 C62 54 56 52 52 50 C44 52 39 60 37 72 Z" fill="${h}"/><path d="M38 70 q-4 -6 0 -12 M82 70 q4 -6 0 -12" stroke="${h}" stroke-width="4" fill="none"/>`,
+    parted: `<path d="M40 76 C36 44 84 44 80 76 C78 62 72 54 60 50 C48 54 42 62 40 76 Z" fill="${h}"/><path d="M60 46 L60 51" stroke="${skin}" stroke-width="1"/>`,
+    lowbun: `<path d="M40 74 C36 44 84 44 80 74 C76 60 70 53 60 51 C52 53 44 58 40 74 Z" fill="${h}"/>`,
+    bald: `<path d="M41 62 C39 78 40 90 44 96 L46 70 Z M79 62 C81 78 80 90 76 96 L74 70 Z" fill="${h}"/>`,
+    receding: `<path d="M41 68 C40 54 44 47 50 45 C46 52 44 58 44 66 Z M79 68 C80 54 76 47 70 45 C74 52 76 58 76 66 Z" fill="${h}"/>`,
+    long: `<path d="M41 66 C40 50 46 45 52 44 C47 52 44 58 44 66 Z M79 66 C80 50 74 45 68 44 C73 52 76 58 76 66 Z" fill="${h}"/>`,
+    wild: "",
+    cap: `<g fill="${h}"><circle cx="44" cy="60" r="3.6"/><circle cx="42" cy="66" r="3.4"/><circle cx="76" cy="60" r="3.6"/><circle cx="78" cy="66" r="3.4"/><circle cx="52" cy="54" r="3.4"/><circle cx="68" cy="54" r="3.4"/></g><path d="M35 58 C33 28 87 28 85 58 C76 50 44 50 35 58 Z" fill="${shirt}" stroke="${line}" stroke-width=".6"/><path d="M35 58 q4 4 8 1 q4 4 8 0 q4 4 9 -1 q5 3 9 -1 q4 4 8 0 q4 4 8 1" fill="none" stroke="${line}" stroke-width=".6"/><path d="M40 47 C52 42 68 42 80 47" fill="none" stroke="#8a6f4e" stroke-width="1.4"/>`
+  }[p.style] || "";
+  const body = p.collar === "robe" ? "#cfc3ad" : p.collar === "dress" || p.collar === "high" ? "#4a3428" : coat;
+  const collar = {
+    ruff: `<ellipse cx="60" cy="110" rx="27" ry="8" fill="${shirt}" stroke="${line}" stroke-width=".6"/><path d="M36 110 q4 4 8 0 q4 4 8 0 q4 4 8 0 q4 4 8 0 q4 4 8 0 q4 4 8 0" fill="none" stroke="${line}" stroke-width=".5"/>`,
+    cravat: `<path d="M49 108 L60 132 L71 108 Z" fill="${shirt}"/><path d="M52 109 C56 116 64 116 68 109 L63 120 L60 130 L57 120 Z" fill="#1f1812"/>`,
+    suit: `<path d="M50 108 L60 132 L70 108 Z" fill="${shirt}"/><path d="M58 112 L62 112 L63 130 L60 134 L57 130 Z" fill="#5a2a22"/>`,
+    bow: `<path d="M50 108 L60 132 L70 108 Z" fill="${shirt}"/><path d="M52 110 L60 114 L52 118 Z M68 110 L60 114 L68 118 Z" fill="#1f1812"/>`,
+    open: `<path d="M48 108 L60 128 L72 108 Z" fill="${skin}"/><path d="M48 108 L60 128 M72 108 L60 128" stroke="${shirt}" stroke-width="3"/>`,
+    robe: `<path d="M48 108 L60 126 L72 108" fill="none" stroke="#8d806b" stroke-width="2"/>`,
+    high: `<path d="M50 96 L50 112 L70 112 L70 96 Z" fill="#4a3428"/><path d="M50 97 q5 3 10 0 q5 3 10 0" fill="none" stroke="${shirt}" stroke-width="1.6"/>`,
+    dress: `<path d="M44 110 C52 118 68 118 76 110" fill="none" stroke="${shirt}" stroke-width="2.4"/>`
+  }[p.collar] || "";
+  const beard = {
+    full: `<path d="M41 74 C42 104 78 104 79 74 C74 90 66 92 60 92 C54 92 46 90 41 74 Z" fill="${h}"/>`,
+    long: `<path d="M41 74 C40 106 52 122 60 124 C68 122 80 106 79 74 C74 90 66 92 60 92 C54 92 46 90 41 74 Z" fill="${h}"/>`,
+    short: `<path d="M44 80 C46 98 74 98 76 80 C70 90 50 90 44 80 Z" fill="${h}"/>`,
+    goatee: `<path d="M55 89 C56 100 64 100 65 89 C62 91 58 91 55 89 Z" fill="${h}"/>`
+  }[p.beard] || "";
+  const stache = p.stache === 2 ? `<path d="M47 86 C52 80 58 82 60 84 C62 82 68 80 73 86 C68 85 64 87 60 86 C56 87 52 85 47 86 Z" fill="${h}"/>`
+    : p.stache ? `<path d="M51 85 C55 81 59 83 60 84 C61 83 65 81 69 85 C65 86 62 86 60 86 C58 86 55 86 51 85 Z" fill="${h}"/>` : "";
+  const mouth = p.stache || p.beard === "full" || p.beard === "long" ? "" : `<path d="M55 88 q5 2.5 10 0" fill="none" stroke="${line}" stroke-width="1"/>`;
+  const glasses = p.glasses ? `<g fill="none" stroke="${line}" stroke-width="1"><circle cx="52" cy="69" r="5"/><circle cx="68" cy="69" r="5"/><path d="M57 69 h6"/></g>` : "";
+  const hat = p.hat ? `<ellipse cx="60" cy="47" rx="34" ry="6" fill="#2a2119"/><path d="M44 47 C44 30 76 30 76 47 Z" fill="#2a2119"/>` : "";
+  return `<svg viewBox="0 0 120 150" role="img" aria-label="Illustrated portrait of ${esc(p.name || "a writer")}"><defs>
+      <radialGradient id="cg-${id}" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#f6ecd8"/><stop offset="1" stop-color="#d9c6a3"/></radialGradient>
+      <pattern id="hatch-${id}" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0 V3" stroke="#3a2a1c" stroke-width=".5" opacity=".18"/></pattern>
+      <clipPath id="ov-${id}"><ellipse cx="60" cy="75" rx="56" ry="71"/></clipPath></defs>
+    <g clip-path="url(#ov-${id})">
+      <rect width="120" height="150" fill="url(#cg-${id})"/>
+      <g transform="translate(60 142) scale(1.22) translate(-60 -142)">
+      ${back}
+      <path d="M6 150 C8 124 30 108 60 108 C90 108 112 124 114 150 Z" fill="${body}"/>
+      <rect x="52" y="90" width="16" height="20" fill="${skin}"/>
+      ${collar}
+      <ellipse cx="40.5" cy="72" rx="3" ry="5" fill="${skin}"/><ellipse cx="79.5" cy="72" rx="3" ry="5" fill="${skin}"/>
+      <ellipse cx="60" cy="70" rx="20" ry="25" fill="${skin}"/>
+      ${front}${beard}${stache}${mouth}
+      <path d="M49 69 q3 -2 6 0 M65 69 q3 -2 6 0" fill="none" stroke="${line}" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M48 64 q4 -2 8 0 M64 64 q4 -2 8 0" fill="none" stroke="${p.hair === "white" ? "#8d8270" : h}" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M60 70 L58 79 L61.5 80" fill="none" stroke="${line}" stroke-width=".9" stroke-linejoin="round"/>
+      ${glasses}${hat}
+      </g>
+      <rect width="120" height="150" fill="url(#hatch-${id})"/>
+    </g>
+    <ellipse cx="60" cy="75" rx="56" ry="71" fill="none" stroke="#7a5a32" stroke-width="2.5"/>
+    <ellipse cx="60" cy="75" rx="52.5" ry="67.5" fill="none" stroke="#b8935a" stroke-width=".8"/>
+  </svg>`;
+}
+const cameo = (id, size = "") => `<figure class="cameo ${size}">${portraitSVG(id)}<img src="img/authors/${id}.jpg" alt="Portrait of ${esc((AUTHORS[id] || {}).name || "")}" loading="lazy" onerror="this.remove()"></figure>`;
+
+// ---------- writer trivia ----------
+const TRIVIA_REWARD = 3, TRIVIA_PER_DAY = 8;
+const TRIVIA = [
+  { a: "dickinson", q: "Emily Dickinson wrote nearly 1,800 poems. About how many were published while she was alive?", o: ["About ten", "About two hundred", "About eight hundred", "Nearly all of them"], c: 0, f: "Fewer than a dozen appeared in her lifetime, mostly without her name. Her sister found the rest in a locked box after she died." },
+  { a: "poe", q: "Edgar Allan Poe is often credited with inventing which kind of story?", o: ["The detective story", "The science-fiction novel", "The comic strip", "The romance novel"], c: 0, f: "\"The Murders in the Rue Morgue\" (1841) introduced C. Auguste Dupin, a model for every fictional detective after him, including Sherlock Holmes." },
+  { a: "shakespeare", q: "How many sonnets did Shakespeare publish?", o: ["14", "54", "154", "1,054"], c: 2, f: "154 sonnets were published in 1609. Sonnet 18, \"Shall I compare thee to a summer's day?\", is one of the listings on this market." },
+  { a: "melville", q: "Moby-Dick sold poorly. What job did Herman Melville hold for nearly twenty years afterward?", o: ["Customs inspector in New York", "Whaling captain", "Newspaper editor", "Professor at Harvard"], c: 0, f: "Melville worked as a customs inspector on the New York docks. Moby-Dick was rediscovered as a masterpiece decades after his death." },
+  { a: "austen", q: "How was Jane Austen named on the title page of Pride and Prejudice?", o: ["She wasn't: it said \"by the author of Sense and Sensibility\"", "Jane Austen", "J. Austen, Esq.", "A pen name, Currer Bell"], c: 0, f: "None of Austen's novels carried her name while she lived. Her first was credited simply to \"a Lady\"." },
+  { a: "woolf", q: "Virginia Woolf and her husband Leonard founded what?", o: ["The Hogarth Press, a publishing house", "The BBC", "A girls' school in London", "The magazine Vogue"], c: 0, f: "They started the Hogarth Press in 1917 with a hand press in their dining room, and later published Woolf's own novels." },
+  { a: "whitman", q: "During the American Civil War, Walt Whitman spent years doing what?", o: ["Visiting and nursing wounded soldiers in hospitals", "Fighting as a cavalry officer", "Spying for the Union", "Living in Paris"], c: 0, f: "Whitman volunteered in Washington's military hospitals, writing letters for soldiers and sitting with the dying. It shaped his later poems." },
+  { a: "tagore", q: "In 1913, Rabindranath Tagore became the first non-European to win what?", o: ["The Nobel Prize in Literature", "An Olympic medal", "The Pulitzer Prize", "A seat in the British Parliament"], c: 0, f: "He won for Gitanjali, which opens one of the listings here. He also wrote the national anthems of both India and Bangladesh." },
+  { a: "dario", q: "Rubén Darío, from Nicaragua, led which literary movement?", o: ["Modernismo", "Surrealism", "Romanticism", "Magical realism"], c: 0, f: "Modernismo renewed the music and vocabulary of Spanish-language poetry. His book Azul… (1888) is often named as its start." },
+  { a: "marti", q: "Lines from José Martí's Versos sencillos became the lyrics of which famous song?", o: ["\"Guantanamera\"", "\"La Bamba\"", "\"Bésame Mucho\"", "\"Cielito Lindo\""], c: 0, f: "\"Yo soy un hombre sincero, de donde crece la palma…\", the listing on this market, is sung around the world as \"Guantanamera\"." },
+  { a: "doyle", q: "What was Arthur Conan Doyle's profession before he became famous as a writer?", o: ["Doctor", "Police detective", "Lawyer", "Sea captain"], c: 0, f: "Doyle was a physician. He modeled Holmes's sharp observation partly on his medical teacher, Dr. Joseph Bell." },
+  { a: "wells", q: "Which of these novels did H. G. Wells write before The War of the Worlds?", o: ["The Time Machine", "Frankenstein", "Dracula", "Twenty Thousand Leagues Under the Seas"], c: 0, f: "The Time Machine came out in 1895, three years earlier. Wells imagined time travel, alien invasion and invisibility in under five years." },
+  { a: "carroll", q: "Lewis Carroll was a pen name. What did Charles Dodgson do for a living?", o: ["Taught mathematics at Oxford", "Ran a toy shop", "Worked as a doctor", "Sailed with the navy"], c: 0, f: "Dodgson lectured in mathematics at Christ Church, Oxford, and wrote books on logic, too. Alice began as a story told on a boat trip." },
+  { a: "twain", q: "Mark Twain's pen name came from where?", o: ["A riverboat call for water two fathoms deep", "His grandfather's name", "A character in a play", "A brand of tobacco"], c: 0, f: "\"Mark twain!\" was a leadsman's call on the Mississippi: two fathoms, twelve feet, safe water. Samuel Clemens had been a riverboat pilot." },
+  { a: "dickens", q: "How did most readers first read Charles Dickens' novels?", o: ["In monthly or weekly installments", "Read aloud on the radio", "As free pamphlets in churches", "Only in expensive hardcovers"], c: 0, f: "Dickens published in parts, chapter by chapter, and readers waited for each new installment, the way people wait for episodes today." },
+  { a: "bronte", q: "Under what name did Charlotte Brontë publish Jane Eyre?", o: ["Currer Bell", "George Eliot", "Charles Brown", "A Lady"], c: 0, f: "Charlotte, Emily and Anne published as Currer, Ellis and Acton Bell, names that could pass for men's." },
+  { a: "shelley", q: "Mary Shelley began Frankenstein during what?", o: ["A ghost-story contest with friends at Lake Geneva", "A university writing class", "A long sea voyage", "Her time working at a hospital"], c: 0, f: "In 1816, stuck indoors by stormy weather, Lord Byron challenged his guests to write ghost stories. Mary was eighteen." },
+  { a: "cervantes", q: "Miguel de Cervantes lost the use of his left hand where?", o: ["At the naval Battle of Lepanto", "In a printing accident", "In a duel over a poem", "As a blacksmith's apprentice"], c: 0, f: "He was wounded at Lepanto in 1571, later captured by pirates and held for five years, and only published Don Quixote in his late fifties." },
+  { a: "joyce", q: "James Joyce's Ulysses takes place over how long?", o: ["A single day", "A week", "Ten years", "A lifetime"], c: 0, f: "It follows Dublin on 16 June 1904. Readers celebrate that date every year as Bloomsday." },
+  { a: "tolstoy", q: "How was Anna Karenina first published?", o: ["In installments in a magazine", "As a play", "Secretly, outside Russia", "As a single volume of 2,000 pages"], c: 0, f: "It ran in parts in the journal The Russian Messenger from 1875 to 1877, like Dickens' novels did in England." },
+  { a: "hemingway", q: "What did Ernest Hemingway do in the First World War?", o: ["Drove an ambulance in Italy", "Flew fighter planes", "Worked as a code-breaker", "Nothing: he was too young to go"], c: 0, f: "He was a Red Cross ambulance driver and was badly wounded at eighteen. The experience became A Farewell to Arms." },
+  { a: "barrie", q: "J. M. Barrie gave the rights to Peter Pan to whom?", o: ["Great Ormond Street children's hospital in London", "The children who inspired it", "The British Museum", "Nobody: he sold them"], c: 0, f: "In 1929 Barrie gave the copyright to the hospital, which still benefits from it." },
+  { a: "fitzgerald", q: "F. Scott Fitzgerald gave his name to an era. Which phrase did he make famous?", o: ["The Jazz Age", "The Gilded Age", "The Lost Generation", "The Roaring Twenties"], c: 0, f: "His story collection Tales of the Jazz Age (1922) named the decade. \"The Lost Generation\" was Gertrude Stein's phrase." },
+  { a: "baum", q: "In L. Frank Baum's original book, what color are Dorothy's magic shoes?", o: ["Silver", "Ruby red", "Gold", "Green"], c: 0, f: "They are silver in the 1900 book. The 1939 film made them ruby to show off Technicolor." }
+];
+function triviaState() { if (!S.trivia || S.trivia.day !== dayKey()) S.trivia = { day: dayKey(), order: null, i: 0, right: 0, streak: 0, ans: [] }; const t = S.trivia; if (!t.order) { const r = rng(t.day); t.order = TRIVIA.map((_, i) => i).sort(() => r() - 0.5).slice(0, TRIVIA_PER_DAY); } return t; }
+function renderTrivia() {
+  const t = triviaState(), box = $("#trivia-box");
+  if (t.i >= t.order.length) {
+    box.innerHTML = `<div class="g-card t-done"><h2>${t.right} of ${t.order.length} today.</h2><p>${t.right === t.order.length ? "A perfect round. You won a line pass." : "New writers and questions arrive tomorrow."} Every correct answer paid ${TRIVIA_REWARD} tokens.</p>
+      <div class="t-row">${t.order.map((qi, k) => `<span class="t-dot ${t.ans[k] ? "ok" : "no"}" title="${esc(AUTHORS[TRIVIA[qi].a].name)}">${cameo(TRIVIA[qi].a, "xs")}</span>`).join("")}</div>
+      <p class="actions"><a class="btn" href="#market">Spend it in the market</a></p></div>`;
+    return;
+  }
+  const q = TRIVIA[t.order[t.i]], au = AUTHORS[q.a], r = rng(t.day + t.i);
+  const opts = q.o.map((text, k) => ({ text, k })).sort(() => r() - 0.5);
+  box.innerHTML = `<div class="g-card t-card">
+    <div class="t-who">${cameo(q.a)}<p class="t-name">${esc(au.name)}<small>${au.life}</small></p></div>
+    <div class="t-q"><p class="genre">Question ${t.i + 1} of ${t.order.length} · ${t.right} right${t.streak >= 2 ? ` · streak ${t.streak}` : ""}</p>
+      <h2>${esc(q.q)}</h2>
+      <div class="t-opts">${opts.map(o => `<button type="button" class="t-opt" data-k="${o.k}">${esc(o.text)}</button>`).join("")}</div>
+      <div id="t-after"></div></div></div>`;
+  box.querySelectorAll(".t-opt").forEach(b => b.addEventListener("click", () => answerTrivia(+b.dataset.k)));
+}
+function answerTrivia(k) {
+  const t = triviaState(), q = TRIVIA[t.order[t.i]], ok = k === q.c;
+  document.querySelectorAll(".t-opt").forEach(b => { b.disabled = true; if (+b.dataset.k === q.c) b.classList.add("right"); else if (+b.dataset.k === k) b.classList.add("wrong"); });
+  let msg = ok ? `+${TRIVIA_REWARD} tokens` : "No tokens this time";
+  t.ans[t.i] = ok; t.i++;
+  if (ok) { t.right++; t.streak++; addTokens(TRIVIA_REWARD); if (t.streak % 3 === 0) { addTokens(5); msg += " · streak of " + t.streak + ": +5 bonus"; } }
+  else t.streak = 0;
+  if (t.i >= t.order.length && t.right === t.order.length) { S.passes = (S.passes || 0) + 1; msg += " · +1 line pass"; }
+  store.save(); renderHud();
+  $("#t-after").innerHTML = `<p class="t-verdict ${ok ? "ok" : "no"}">${ok ? "Right." : "Not quite."} <span>${msg}</span></p><p class="t-fact">${esc(q.f)}</p>
+    <p class="actions"><button class="btn" type="button" id="t-next">${t.i >= t.order.length ? "See today's score" : "Next writer"}</button></p>`;
+  $("#t-next").addEventListener("click", renderTrivia);
+  $("#t-next").focus({ preventScroll: true });
+}
+
+// ---------- music: generated live in the browser (Web Audio), nothing downloaded ----------
+const Music = (() => {
+  let ctx = null, master, piano, rev, rainG, fireG, timer = null, nextBar = 0, bar = 0, nextDrop = 0, nextCrack = 0, melo = 76;
+  const cfg = () => (S.music = Object.assign({ piano: true, rain: false, fire: false, vol: 0.5, on: false }, S.music || {}));
+  const CHORDS = [[48, 55, 64, 71], [45, 52, 60, 67], [41, 48, 57, 64], [43, 50, 59, 62]]; // Cmaj7 Am7 Fmaj7 G
+  const SCALE = [60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84];
+  const BEAT = 1.05;
+  function noiseBuf(sec, brown) {
+    const n = ctx.sampleRate * sec, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); let last = 0;
+    for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; if (brown) { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w; }
+    return b;
+  }
+  function init() {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+    rev = ctx.createConvolver();
+    const len = ctx.sampleRate * 3, ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5); }
+    rev.buffer = ir; const rg = ctx.createGain(); rg.gain.value = 0.45; rev.connect(rg).connect(master);
+    piano = ctx.createGain(); piano.gain.value = 0; piano.connect(master); piano.connect(rev);
+    // rain: filtered white noise
+    rainG = ctx.createGain(); rainG.gain.value = 0; rainG.connect(master);
+    const rn = ctx.createBufferSource(); rn.buffer = noiseBuf(3); rn.loop = true;
+    const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 600;
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 6500;
+    const rv = ctx.createGain(); rv.gain.value = 0.16; rn.connect(hp).connect(lp).connect(rv).connect(rainG); rn.start();
+    // fire: low brown-noise rumble, crackles added by the scheduler
+    fireG = ctx.createGain(); fireG.gain.value = 0; fireG.connect(master);
+    const fn = ctx.createBufferSource(); fn.buffer = noiseBuf(4, true); fn.loop = true;
+    const fl = ctx.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = 380;
+    const fv = ctx.createGain(); fv.gain.value = 0.5; fn.connect(fl).connect(fv).connect(fireG); fn.start();
+  }
+  function note(m, t, v, dur) {
+    const f = 440 * Math.pow(2, (m - 69) / 12), g = ctx.createGain(), lp = ctx.createBiquadFilter();
+    lp.type = "lowpass"; lp.frequency.setValueAtTime(Math.min(6000, f * 7), t); lp.frequency.exponentialRampToValueAtTime(Math.max(250, f * 1.4), t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    for (const [mul, type, a] of [[1, "triangle", 1], [2, "sine", 0.3], [3, "sine", 0.1], [1.003, "sine", 0.35]]) {
+      const o = ctx.createOscillator(), og = ctx.createGain(); o.type = type; o.frequency.value = f * mul; og.gain.value = a;
+      o.connect(og).connect(lp); o.start(t); o.stop(t + dur + 0.05);
+    }
+    lp.connect(g).connect(piano);
+  }
+  function burst(t, freq, q, v, dur, dest) {
+    const s = ctx.createBufferSource(); s.buffer = noiseBuf(0.08);
+    const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = freq; bp.Q.value = q;
+    const g = ctx.createGain(); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(bp).connect(g).connect(dest); s.start(t); s.stop(t + dur + 0.02);
+  }
+  function tick() {
+    const c = cfg(), now = ctx.currentTime, ahead = now + 0.5;
+    if (c.piano) while (nextBar < ahead) {
+      const ch = CHORDS[bar % CHORDS.length], t = nextBar;
+      note(ch[0] - 12, t, 0.16, 4.5);
+      ch.forEach((m, i) => note(m, t + 0.05 + i * 0.09, 0.06, 4));
+      for (let b = 0; b < 8; b++) if (Math.random() < (b % 2 ? 0.25 : 0.5)) {
+        let i = SCALE.indexOf(melo) + Math.round((Math.random() - 0.5) * 4); i = Math.max(0, Math.min(SCALE.length - 1, i)); melo = SCALE[i];
+        note(melo, t + b * BEAT / 2 + Math.random() * 0.03, 0.07 + Math.random() * 0.04, 2.6);
+      }
+      nextBar += BEAT * 4; bar++;
+    } else nextBar = Math.max(nextBar, now);
+    if (c.rain) while (nextDrop < ahead) { burst(nextDrop, 2500 + Math.random() * 3500, 8, 0.05 + Math.random() * 0.08, 0.03, rainG); nextDrop += 0.03 + Math.random() * 0.18; } else nextDrop = now;
+    if (c.fire) while (nextCrack < ahead) { burst(nextCrack, 1200 + Math.random() * 3000, 2, 0.15 + Math.random() * 0.35, 0.01 + Math.random() * 0.04, fireG); nextCrack += Math.random() < 0.15 ? 0.03 : 0.1 + Math.random() * 0.6; } else nextCrack = now;
+  }
+  function apply() {
+    if (!ctx) return; const c = cfg(), t = ctx.currentTime;
+    master.gain.setTargetAtTime(c.on ? c.vol * 0.9 : 0, t, 0.3);
+    piano.gain.setTargetAtTime(c.piano ? 0.9 : 0, t, 0.4);
+    rainG.gain.setTargetAtTime(c.rain ? 1 : 0, t, 0.6);
+    fireG.gain.setTargetAtTime(c.fire ? 1 : 0, t, 0.6);
+  }
+  function start() {
+    if (!ctx) init(); ctx.resume();
+    cfg().on = true; store.save();
+    if (!timer) { nextBar = ctx.currentTime + 0.1; timer = setInterval(tick, 150); }
+    apply(); renderPanel();
+  }
+  function stop() { cfg().on = false; store.save(); apply(); if (timer) { setTimeout(() => { if (!cfg().on) { clearInterval(timer); timer = null; ctx.suspend(); } }, 1200); } renderPanel(); }
+  function renderPanel() {
+    const c = cfg(), on = !!(c.on && timer);
+    $("#music-btn").setAttribute("aria-pressed", !!on); $("#music-btn").classList.toggle("playing", !!on);
+    $("#music-play").textContent = on ? "Pause" : "Play";
+    document.querySelectorAll("[data-layer]").forEach(b => b.setAttribute("aria-pressed", !!c[b.dataset.layer]));
+    $("#music-vol").value = Math.round(c.vol * 100);
+  }
+  function wire() {
+    $("#music-btn").addEventListener("click", () => { const p = $("#music-panel"); p.hidden = !p.hidden; $("#music-btn").setAttribute("aria-expanded", !p.hidden); });
+    $("#music-play").addEventListener("click", () => (cfg().on && timer ? stop() : start()));
+    document.querySelectorAll("[data-layer]").forEach(b => b.addEventListener("click", () => {
+      const c = cfg(); c[b.dataset.layer] = !c[b.dataset.layer]; store.save();
+      if (c[b.dataset.layer] && !(c.on && timer)) start(); else apply();
+      renderPanel();
+    }));
+    $("#music-vol").addEventListener("input", e => { cfg().vol = e.target.value / 100; store.save(); apply(); });
+    // browsers only allow sound after a click, so resume on the first one if it was playing last time
+    if (cfg().on) { cfg().on = false; const go = e => { if (e.target.closest("#music-wrap")) return; removeEventListener("pointerdown", go); start(); }; addEventListener("pointerdown", go); }
+    renderPanel();
+  }
+  return { wire };
+})();
+
 // ---------- tokens ----------
 function addTokens(n, quiet) { S.tokens = Math.max(0, Math.round((S.tokens + n) * 1000) / 1000); store.save(); renderHud(); if (n && !quiet) bumpHud(n < 0, n); }
 // save on the way out too, so nothing earned is ever lost
@@ -765,7 +1070,7 @@ setInterval(() => {
 setInterval(() => { renderTicker(); if (!$("#view-market").hidden) renderMarket(); }, 30000);
 
 // ---------- routing ----------
-const VIEWS = ["market", "story", "new", "drafts", "game", "rules", "why"];
+const VIEWS = ["market", "story", "new", "drafts", "game", "trivia", "rules", "why"];
 function route() {
   const h = location.hash.slice(1) || "market";
   const view = h.startsWith("s-") ? "story" : VIEWS.includes(h) ? h : "market";
@@ -779,6 +1084,7 @@ function route() {
   if (view === "new") renderNew();
   if (view === "drafts") renderDrafts();
   if (view === "game") renderGame();
+  if (view === "trivia") renderTrivia();
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", route);
@@ -794,4 +1100,5 @@ $("#reset").addEventListener("click", () => {
 renderTicker();
 route();
 renderHud();
+Music.wire();
 }

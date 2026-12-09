@@ -11,10 +11,14 @@ Every story on the site trades like a stock. Visitors read to earn tokens, spend
 - **Then write.** Your line continues from the end of your path, in the font and color you choose.
 - **Write by hand.** Pasting and dropping text are refused. Every keystroke, pause and deletion is recorded, and anyone can replay how a line was written.
 - **Effort pays.** Writing time, revisions and pauses earn tokens back. Text that appears all at once earns nothing.
+- **The daily first line.** Each day a new listing opens from a famous public-domain first line (Dickens, Tolstoy, Brontë, Twain, Cervantes, Fitzgerald and more). Your first line written there earns a 15-token bonus.
+- **Writer trivia.** Eight questions a day, each about a different author, shown with an illustrated portrait. Right answers pay 3 tokens, three in a row pay 5 more, and a perfect round wins a line pass.
+- **Word game.** Fill a blank with the most surprising adjective that still fits, rated for sense and creativity.
+- **Music.** Piano, rain and fireplace sounds, composed live in the browser with the Web Audio API (no audio files), mixed from the Music button.
 - **Quiet stories fade.** Stories nobody reads or writes in lose value and grey out.
 
 ## Sources
-Each story opens from a public-domain passage: Virginia Woolf (*Mrs Dalloway*, 1925), Emily Dickinson (1891), Walt Whitman (*Leaves of Grass*, 1892), Rabindranath Tagore (*Gitanjali*, 1912), Rubén Darío (*Cantos de vida y esperanza*, 1905), José Martí (*Versos sencillos*, 1891) and William Shakespeare (Sonnet 18, 1609). English translations of Darío and Martí were written for this site. Framing draws on the Internet Society's *A Brief History of the Internet*.
+Each story opens from a public-domain passage: Virginia Woolf (*Mrs Dalloway*, 1925), Emily Dickinson (1891), Walt Whitman (*Leaves of Grass*, 1892), Rabindranath Tagore (*Gitanjali*, 1912), Rubén Darío (*Cantos de vida y esperanza*, 1905), José Martí (*Versos sencillos*, 1891) and William Shakespeare (Sonnet 18, 1609). English translations of Darío and Martí were written for this site. The daily first lines come from public-domain editions on Project Gutenberg. Writer portraits are original SVG illustrations; real public-domain portraits can be added in `img/authors/`. Framing draws on the Internet Society's *A Brief History of the Internet*.
 
 ## Running it
 Open `index.html` in a browser, or publish with GitHub Pages (Settings → Pages → Deploy from branch → `main` / root). Everything is stored in the visitor's browser (localStorage); there is no server. The sample lines are marked as samples.
