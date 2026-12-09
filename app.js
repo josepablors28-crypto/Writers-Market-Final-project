@@ -478,15 +478,55 @@ function replay(key) {
 }
 
 // ---------- publish your own story ----------
-function renderNew() {
+// The study: first a view of the whole room (window, your bookshelf, the desk), then the desk itself.
+const GENRE_INK = { Fiction: "#7a2b22", Mystery: "#27344a", "Sci-fi": "#3d5a5c", Horror: "#3a1717", Fantasy: "#4e2a44", Adventure: "#a8742a", Romance: "#8d4a2f", Poetry: "#2f4a35" };
+function skyNow() {
+  const h = new Date().getHours();
+  if (h >= 7 && h < 17) return { cls: "day", bg: "linear-gradient(180deg,#7fb6e0 0%,#bfdcee 70%,#e8f1e8 100%)" };
+  if (h >= 17 && h < 20 || h >= 5 && h < 7) return { cls: "dusk", bg: "linear-gradient(180deg,#2c3766 0%,#8a5a78 45%,#e0875a 78%,#f3c27c 100%)" };
+  return { cls: "night", bg: "linear-gradient(180deg,#0b1229 0%,#1b2650 70%,#2c3a6a 100%)" };
+}
+function windowHTML() {
+  const sky = skyNow(), r = rng("stars");
+  const stars = sky.cls === "day" ? "" : Array.from({ length: 26 }, () => `<i style="left:${(r() * 100).toFixed(1)}%;top:${(r() * 70).toFixed(1)}%;opacity:${(0.4 + r() * 0.6).toFixed(2)}"></i>`).join("");
+  return `<div class="win ${sky.cls}" aria-hidden="true"><div class="sky" style="background:${sky.bg}">${stars}<span class="orb"></span><span class="roofs"></span></div><span class="panes"></span><span class="curtain l"></span><span class="curtain r"></span><span class="sill"></span></div>`;
+}
+function myShelfHTML() {
+  const mine = S.mine.slice().sort((a, b) => a.ts - b.ts), r = rng("spines");
+  const slots = Math.max(16, Math.ceil((mine.length + 2) / 8) * 8);
+  let books = mine.map(m => `<a class="spine" href="#s-${m.id}" title="${esc(m.title)} · ${esc(m.genre)}" style="background:${GENRE_INK[m.genre] || "#5a3b26"};height:${(82 + r() * 16).toFixed(0)}%"><span>${esc(m.title)}</span></a>`).join("");
+  for (let i = mine.length; i < slots; i++) books += `<span class="slot${i === mine.length ? " next" : ""}">${i === mine.length ? "<em>your next book</em>" : ""}</span>`;
+  const rows = []; const items = books.match(/<(a|span) class="(spine|slot)[\s\S]*?<\/\1>/g) || [];
+  for (let i = 0; i < items.length; i += 8) rows.push(`<div class="myshelf-row">${items.slice(i, i + 8).join("")}</div>`);
+  return `<div class="myshelf"><p class="plaque">${mine.length ? `Your shelf · ${mine.length} published` : "Your shelf · every story you publish becomes a book here"}</p>${rows.join("")}</div>`;
+}
+function renderNew(stage) {
   cur = null; onScreen = [];
   const pending = S.drafts.find(d => d.id === S.openDraft && d.kind === "story");
+  stage = stage || (pending ? "desk" : "room");
+  if (stage === "room") {
+    $("#new-slot").innerHTML = `
+    <div class="room" id="room">
+      <div class="room-wall">${windowHTML()}${myShelfHTML()}</div>
+      <div class="room-floor" aria-hidden="true"></div>
+      <div class="room-glow" aria-hidden="true"></div>
+      <div class="room-title"><h1>Your study</h1><p>Publish your own story for ${PUBLISH} tokens. Walk to the desk to start writing.</p></div>
+      <button type="button" class="room-desk" id="go-desk" aria-label="Walk to the desk">
+        <span class="rd-lamp"></span><span class="rd-book"></span><span class="rd-cup"></span><span class="rd-top"></span><span class="rd-front"></span><span class="rd-leg l"></span><span class="rd-leg r"></span><span class="rd-chair"></span>
+      </button>
+      <p class="room-hint">Click the desk to walk over</p>
+    </div>`;
+    $("#go-desk").addEventListener("click", () => {
+      const room = $("#room"); room.classList.add("zoom");
+      setTimeout(() => { renderNew("desk"); window.scrollTo({ top: $("#studio").getBoundingClientRect().top + scrollY - 10 }); }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 750);
+    });
+    return;
+  }
   $("#new-slot").innerHTML = `
   <div class="studio${pending ? " open" : ""}" id="studio">
     <div class="wall">
-      <div class="shelves" aria-hidden="true">${shelves()}</div>
-      <div class="sign"><h1>Publish your own story</h1>
-        <p>Write an opening by hand and put it on the market for ${PUBLISH} tokens. In your own story you follow any branch for free, write as much as you want, and earn ${AUTHOR_RATE.toFixed(2)} tokens for every minute someone reads it.</p></div>
+      <div class="wall-scene" aria-hidden="false">${windowHTML()}${myShelfHTML()}</div>
+      <button type="button" class="step-back" id="step-back">← Step back from the desk</button>
     </div>
     <div class="glow" aria-hidden="true"></div>
     <div class="desktop">
@@ -510,21 +550,8 @@ function renderNew() {
     </div>
   </div>`;
   $("#nb-open").addEventListener("click", openNotebook);
+  $("#step-back").addEventListener("click", () => { draft = null; S.openDraft = null; store.save(); renderNew("room"); });
   if (pending) openNotebook();
-}
-function shelves() {
-  const r = rng("shelves"), cols = ["#7a2b22", "#2f4a35", "#27344a", "#a8742a", "#4e2a44", "#d8c7a3", "#5a3b26", "#8d4a2f", "#3d5a5c"];
-  let out = "";
-  for (let row = 0; row < 3; row++) {
-    let books = "";
-    for (let i = 0; i < 40; i++) {
-      const w = 14 + r() * 20, h = 62 + r() * 34, c = cols[Math.floor(r() * cols.length)], lean = r() < 0.06 ? (r() < 0.5 ? -9 : 9) : 0;
-      books += `<i style="width:${w.toFixed(0)}px;height:${h.toFixed(0)}px;background:${c};${lean ? `transform:rotate(${lean}deg);` : ""}"></i>`;
-      if (r() < 0.05) books += `<b></b>`;
-    }
-    out += `<div class="shelf">${books}</div>`;
-  }
-  return out;
 }
 function openNotebook() {
   const studio = $("#studio"); studio.classList.add("open");
@@ -550,7 +577,7 @@ function openNotebook() {
   </form>`;
   const f = $("#newform");
   $("#w-title", f).addEventListener("input", liveUpdate);
-  $("#nb-close").addEventListener("click", () => { draft = null; S.openDraft = null; store.save(); renderNew(); });
+  $("#nb-close").addEventListener("click", () => { draft = null; S.openDraft = null; store.save(); renderNew("desk"); });
   wireDesk(f, publishStory);
   setTimeout(() => window.scrollTo({ top: $("#nb-spread").getBoundingClientRect().top + scrollY - 20, behavior: "smooth" }), 60);
 }
@@ -591,20 +618,20 @@ function openDraft(id) {
 // and how far is it from the answers most people give?
 const PROMPTS = [
   { s: "The house was ___, but he liked it.", pos: "adj", common: ["small", "old", "ugly", "tiny", "cold", "dirty", "messy", "crooked", "broken", "empty"], bold: ["apologetic", "sideways", "haunted", "unfinished", "sulking", "seasick"] },
-  { s: "She kept her secrets in a ___ under the bed.", pos: "noun", common: ["box", "drawer", "suitcase", "shoebox", "bag", "diary", "jar", "chest"], bold: ["teapot", "violin", "cookbook", "lunchbox", "snowglobe", "hatbox"] },
-  { s: "The rain ___ against the window all night.", pos: "past", common: ["tapped", "pounded", "beat", "drummed", "pattered", "knocked", "hit", "fell", "rattled"], bold: ["argued", "gossiped", "apologized", "rehearsed", "bargained", "whispered"] },
-  { s: "His laugh sounded like a ___.", pos: "noun", common: ["hyena", "donkey", "child", "bell", "horse", "goose", "seal", "witch"], bold: ["dishwasher", "accordion", "staircase", "lawnmower", "kettle", "typewriter"] },
-  { s: "The old man spoke ___, as if every word cost money.", pos: "adv", common: ["slowly", "softly", "quietly", "carefully", "rarely", "little"], bold: ["thriftily", "reluctantly", "grudgingly", "sparingly", "stingily"] },
-  { s: "Every morning the city smelled of ___ and bread.", pos: "noun", common: ["coffee", "rain", "smoke", "gasoline", "flowers", "garbage", "butter"], bold: ["thunder", "pennies", "homework", "regret", "sawdust", "oranges"] },
-  { s: "The letter was ___ by the time it reached her.", pos: "adj", common: ["wet", "torn", "late", "crumpled", "old", "opened", "damp", "yellow"], bold: ["outdated", "forgiven", "unnecessary", "famous", "homesick", "sunburned"] },
-  { s: "We ___ through the forest until the stars came out.", pos: "past", common: ["walked", "ran", "wandered", "hiked", "drove", "rode", "went"], bold: ["argued", "sang", "bargained", "tiptoed", "stumbled", "philosophized"] },
   { s: "Her voice was as ___ as a winter morning.", pos: "adj", common: ["cold", "cool", "clear", "crisp", "sharp", "quiet", "soft", "bright"], bold: ["unhurried", "honest", "stubborn", "rationed", "polite", "blank"] },
-  { s: "The dog guarded the ___ like it was treasure.", pos: "noun", common: ["bone", "house", "door", "ball", "toy", "food", "bowl", "yard"], bold: ["umbrella", "sock", "doormat", "mailman", "sandwich", "sunbeam"] },
-  { s: "Nobody noticed the ___ hanging over the door.", pos: "noun", common: ["sign", "picture", "horseshoe", "painting", "clock", "mirror", "light", "wreath"], bold: ["ultimatum", "rumor", "silence", "promise", "deadline", "apology"] },
-  { s: "The train arrived ___, and nobody got off.", pos: "adv", common: ["late", "early", "quietly", "slowly", "empty", "finally", "suddenly"], bold: ["apologetically", "sideways", "backwards", "unannounced", "politely", "nervously"] },
-  { s: "He wrote her a ___ poem and never sent it.", pos: "adj", common: ["love", "short", "long", "sad", "beautiful", "secret", "little"], bold: ["furious", "waterproof", "itemized", "cowardly", "accidental", "eleven-line"] },
+  { s: "The letter was ___ by the time it reached her.", pos: "adj", common: ["wet", "torn", "late", "crumpled", "old", "opened", "damp", "yellow"], bold: ["outdated", "forgiven", "unnecessary", "famous", "homesick", "sunburned"] },
+  { s: "He wrote her a ___ poem and never sent it.", pos: "adj", common: ["love", "short", "long", "sad", "beautiful", "secret", "little"], bold: ["furious", "waterproof", "itemized", "cowardly", "accidental", "unrhymed"] },
   { s: "The moon looked ___ tonight.", pos: "adj", common: ["bright", "full", "big", "beautiful", "orange", "huge", "lonely", "pale"], bold: ["unconvinced", "overdressed", "borrowed", "embarrassed", "unpaid", "rehearsed"] },
-  { s: "In the attic, they found a ___ full of photographs.", pos: "noun", common: ["box", "trunk", "album", "suitcase", "chest", "drawer", "bag", "folder"], bold: ["birdcage", "piano", "bathtub", "teapot", "coffin", "fishbowl"] }
+  { s: "The coffee was ___ enough to keep a secret.", pos: "adj", common: ["strong", "hot", "bitter", "dark", "black", "warm"], bold: ["discreet", "loyal", "patient", "trustworthy", "shy", "sworn"] },
+  { s: "It was a ___ town where nobody locked their doors.", pos: "adj", common: ["small", "quiet", "little", "sleepy", "safe", "friendly", "peaceful"], bold: ["forgetful", "trusting", "overconfident", "sunburned", "gossipy", "absentminded"] },
+  { s: "She wore a ___ coat that had belonged to her grandmother.", pos: "adj", common: ["red", "old", "long", "warm", "wool", "black", "heavy", "blue"], bold: ["opinionated", "mended", "victorious", "homesick", "unrepentant", "famous"] },
+  { s: "The ___ dog refused to come inside.", pos: "adj", common: ["big", "little", "old", "wet", "muddy", "stubborn", "black", "small"], bold: ["philosophical", "offended", "retired", "conflicted", "dramatic", "unemployed"] },
+  { s: "After the storm, the street felt strangely ___.", pos: "adj", common: ["quiet", "calm", "empty", "silent", "clean", "peaceful", "still"], bold: ["apologetic", "rinsed", "newborn", "embarrassed", "polite", "unfinished"] },
+  { s: "Grandpa told the most ___ stories at dinner.", pos: "adj", common: ["funny", "long", "interesting", "boring", "amazing", "strange", "old"], bold: ["unreliable", "contagious", "illegal", "unrepeatable", "overcooked", "suspicious"] },
+  { s: "The library was ___ and smelled of old paper.", pos: "adj", common: ["quiet", "dusty", "old", "dark", "big", "cold", "empty"], bold: ["drowsy", "unhurried", "conspiratorial", "forgiving", "thoughtful", "gossipy"] },
+  { s: "He gave a ___ smile and left the room.", pos: "adj", common: ["small", "big", "sad", "little", "weak", "quick", "faint", "warm"], bold: ["borrowed", "rehearsed", "expired", "secondhand", "unconvincing", "folded"] },
+  { s: "The sky turned ___ just before the rain.", pos: "adj", common: ["gray", "grey", "dark", "black", "purple", "green", "orange"], bold: ["nervous", "bruised", "sulky", "undecided", "theatrical", "sheepish"] },
+  { s: "It was the most ___ wedding anyone could remember.", pos: "adj", common: ["beautiful", "expensive", "fun", "amazing", "big", "perfect", "romantic"], bold: ["chaotic", "waterlogged", "accidental", "honest", "haunted", "unrehearsed"] }
 ];
 const POS_NAME = { adj: "a describing word (adjective)", noun: "a thing or person (noun)", past: "an action in the past tense", adv: "a word describing how (adverb)" };
 const FUNCTION = new Set("the a an and or but of to in on at by for with from as is are was were be been it its he she they we you i me him her them my your our their this that these those not no yes so if then than very just too also only".split(" "));
@@ -648,9 +675,9 @@ function renderGame() {
   if (gi === null) { box.innerHTML = `<div class="g-card"><h2>That's every sentence for today.</h2><p>You played ${done} of ${PROMPTS.length}. New sentences unlock tomorrow. You have ${S.passes || 0} line pass${S.passes === 1 ? "" : "es"} to spend in the market.</p><a class="btn" href="#market">Go to the market</a></div>`; return; }
   const p = PROMPTS[gi], [a, b] = p.s.split("___");
   box.innerHTML = `<form class="g-card" id="g-form" autocomplete="off">
-    <p class="genre">Sentence ${done + 1} of ${PROMPTS.length} today · the blank needs ${POS_NAME[p.pos]}</p>
+    <p class="genre">Sentence ${done + 1} of ${PROMPTS.length} today · fill it with an adjective</p>
     <p class="g-sentence">${esc(a)}<label class="g-blank"><span class="sr">Your word</span><input id="g-word" maxlength="25" autocapitalize="off" spellcheck="false"></label>${esc(b)}</p>
-    <p class="g-help">Choose the word that fits but that nobody else would think of. Pasting is refused.</p>
+    <p class="g-help">One adjective: the describing word that fits, but that nobody else would think of. Pasting is refused.</p>
     <p class="actions"><button class="btn" type="submit">Rate my word</button></p>
   </form>`;
   const inp = $("#g-word"); inp.addEventListener("paste", e => { e.preventDefault(); toast("Type it yourself."); }); inp.focus({ preventScroll: true });

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@400;500;600&family=Caveat:wght@500;700&family=Courier+Prime&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -87,11 +87,11 @@
   <section class="view" id="view-game" hidden>
     <div class="prose narrow">
       <h1>The word game</h1>
-      <p class="lede">Fill the blank with the word that fits best and that nobody else would think of. Every word is rated on two scales, makes sense and creativity, and good words earn tokens. Win big and you get a line pass: one continuation in the market, free.</p>
+      <p class="lede">Fill the blank with an adjective, the describing word that fits best and that nobody else would think of. Every word is rated on two scales, makes sense and creativity, and good words earn tokens. Win big and you get a line pass: one continuation in the market, free.</p>
     </div>
     <div id="game-box"></div>
     <details class="g-how"><summary>How words are rated</summary>
-      <p><strong>Makes sense (0–10)</strong> checks whether your word is the right kind of word for the blank: a describing word, a thing, a past-tense action or a word describing how. A clear fit scores 10, a likely fit 7, an uncertain one 5, and a wrong kind of word 2.</p>
+      <p><strong>Makes sense (0–10)</strong> checks whether your word is an adjective that can describe the thing in the sentence. A clear adjective scores 10, a likely one (by its ending, like -ous, -ful, -ive or -ed) scores 7, an uncertain word 5, and a word that isn't an adjective 2.</p>
       <p><strong>Creativity (0–10)</strong> measures how far your word is from the answers most people give. The usual answers score 2–3, everyday words used somewhere new score 5, and unusual words that still fit score 6–10. A word that doesn't make sense can't be creative.</p>
       <p><strong>Rewards:</strong> tokens = (sense × 0.6 + creativity × 0.4) ÷ 2, rounded, if the word makes sense (5 or more). A word with sense 7+ and creativity 8+ also wins a line pass. Fifteen sentences a day. The judge is a set of fixed rules that runs in your browser, not an AI.</p>
     </details>
@@ -153,6 +153,6 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
