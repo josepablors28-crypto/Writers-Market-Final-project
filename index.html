@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@400;500;600&family=Caveat:wght@500;700&family=Courier+Prime&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -27,6 +27,7 @@
     <a href="#market" data-nav="market">Market</a>
     <a href="#new" data-nav="new">Publish a story</a>
     <a href="#drafts" data-nav="drafts">Drafts</a>
+    <a href="#game" data-nav="game">Word game</a>
     <a href="#rules" data-nav="rules">How it trades</a>
     <a href="#why" data-nav="why">Why</a>
   </nav>
@@ -82,6 +83,20 @@
     <ol class="drafts" id="drafts-list"></ol>
   </section>
 
+  <!-- WORD GAME -->
+  <section class="view" id="view-game" hidden>
+    <div class="prose narrow">
+      <h1>The word game</h1>
+      <p class="lede">Fill the blank with the word that fits best and that nobody else would think of. Every word is rated on two scales, makes sense and creativity, and good words earn tokens. Win big and you get a line pass: one continuation in the market, free.</p>
+    </div>
+    <div id="game-box"></div>
+    <details class="g-how"><summary>How words are rated</summary>
+      <p><strong>Makes sense (0–10)</strong> checks whether your word is the right kind of word for the blank: a describing word, a thing, a past-tense action or a word describing how. A clear fit scores 10, a likely fit 7, an uncertain one 5, and a wrong kind of word 2.</p>
+      <p><strong>Creativity (0–10)</strong> measures how far your word is from the answers most people give. The usual answers score 2–3, everyday words used somewhere new score 5, and unusual words that still fit score 6–10. A word that doesn't make sense can't be creative.</p>
+      <p><strong>Rewards:</strong> tokens = (sense × 0.6 + creativity × 0.4) ÷ 2, rounded, if the word makes sense (5 or more). A word with sense 7+ and creativity 8+ also wins a line pass. Fifteen sentences a day. The judge is a set of fixed rules that runs in your browser, not an AI.</p>
+    </details>
+  </section>
+
   <!-- RULES -->
   <section class="view" id="view-rules" hidden>
     <div class="prose">
@@ -95,6 +110,7 @@
         <li><strong>Writers get paid by readers.</strong> Every writer whose words are on the page earns 0.10 tokens for each minute someone actively reads them.</li>
         <li><strong>Write by hand.</strong> Pasting and dropping text are refused. Every keystroke, pause and deletion is kept, and anyone can replay how a line was written.</li>
         <li><strong>Effort pays.</strong> The more time, revisions and pauses in your writing, the more tokens you earn back. Text that appears all at once earns nothing.</li>
+        <li><strong>Play the word game.</strong> Fill in the blank in a sentence with a word that fits and surprises. Good words earn tokens, and great ones earn line passes that buy a continuation for free.</li>
         <li><strong>Publish your own story for 100 tokens.</strong> Once it's yours, you can follow any branch in it for free and write in it as much as you want.</li>
         <li><strong>Quiet stories fade.</strong> A story nobody reads, buys into or writes in loses value and greys out.</li>
       </ol>
@@ -137,6 +153,6 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

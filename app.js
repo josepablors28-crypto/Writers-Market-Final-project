@@ -128,7 +128,7 @@ const ago = ts => { const m = (Date.now() - ts) / 6e4; return m < 1 ? "just now"
 
 // ---------- storage ----------
 const KEY = "writers-market-v2";
-const FRESH = () => ({ lines: {}, votes: {}, owned: {}, path: {}, dwell: {}, tokens: 10, earn: 0, buys: [], dwellH: {}, mine: [], drafts: [], paid: {}, earnedAsAuthor: 0 });
+const FRESH = () => ({ lines: {}, votes: {}, owned: {}, path: {}, dwell: {}, tokens: 10, earn: 0, passes: 0, game: null, buys: [], dwellH: {}, mine: [], drafts: [], paid: {}, earnedAsAuthor: 0 });
 const store = {
   load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } },
   save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
@@ -339,7 +339,7 @@ function optHTML(l, own) {
   return `<div class="opt" data-key="${l.key}">
     <p class="ln-text" style='${lineStyle(l)}'>${esc(l.text)}</p>
     <div class="meta"><span class="who">${esc(l.who || "Anonymous")}${l.mine ? " (you)" : ""}</span><span>${l.votes} vote${l.votes === 1 ? "" : "s"}</span><span>${n} continuation${n === 1 ? "" : "s"} after it</span><button type="button" data-replay="${l.key}">▶ Replay</button></div>
-    <button class="btn ${owned ? "ghost" : ""}" type="button" data-buy="${l.key}">${owned ? "Follow this path" : `Buy · ${BUY} tokens`}</button></div>`;
+    <button class="btn ${owned ? "ghost" : ""}" type="button" data-buy="${l.key}">${owned ? "Follow this path" : (S.passes || 0) > 0 ? "Buy · use a line pass" : `Buy · ${BUY} tokens`}</button></div>`;
 }
 
 // ---------- the writing desk (shared by lines and new stories) ----------
@@ -445,9 +445,10 @@ function saveDraft() {
 function buy(key) {
   const id = cur, own = !!mineStory(id);
   if (!S.owned[key] && !own) {
-    if (S.tokens < BUY) { toast(`You need ${BUY} tokens. Keep reading to earn more.`); bumpHud(true); return; }
+    const usePass = (S.passes || 0) > 0;
+    if (!usePass && S.tokens < BUY) { toast(`You need ${BUY} tokens. Keep reading, or win a line pass in the word game.`); bumpHud(true); return; }
     const l = allLines(id).find(x => x.key === key);
-    addTokens(-BUY);
+    if (usePass) S.passes -= 1; else addTokens(-BUY);
     pay(writerOf(l), BUY);
     S.owned[key] = 1;
     S.votes[key] = (S.votes[key] || 0) + 1;
@@ -585,14 +586,112 @@ function openDraft(id) {
   setTimeout(() => { const desk = $("#desk"); if (desk) desk.scrollIntoView({ block: "start", behavior: "smooth" }); }, 100);
 }
 
+// ---------- word game: fill in the blank ----------
+// Rated in the browser by fixed, visible rules (no AI): does the word fit the grammar of the blank,
+// and how far is it from the answers most people give?
+const PROMPTS = [
+  { s: "The house was ___, but he liked it.", pos: "adj", common: ["small", "old", "ugly", "tiny", "cold", "dirty", "messy", "crooked", "broken", "empty"], bold: ["apologetic", "sideways", "haunted", "unfinished", "sulking", "seasick"] },
+  { s: "She kept her secrets in a ___ under the bed.", pos: "noun", common: ["box", "drawer", "suitcase", "shoebox", "bag", "diary", "jar", "chest"], bold: ["teapot", "violin", "cookbook", "lunchbox", "snowglobe", "hatbox"] },
+  { s: "The rain ___ against the window all night.", pos: "past", common: ["tapped", "pounded", "beat", "drummed", "pattered", "knocked", "hit", "fell", "rattled"], bold: ["argued", "gossiped", "apologized", "rehearsed", "bargained", "whispered"] },
+  { s: "His laugh sounded like a ___.", pos: "noun", common: ["hyena", "donkey", "child", "bell", "horse", "goose", "seal", "witch"], bold: ["dishwasher", "accordion", "staircase", "lawnmower", "kettle", "typewriter"] },
+  { s: "The old man spoke ___, as if every word cost money.", pos: "adv", common: ["slowly", "softly", "quietly", "carefully", "rarely", "little"], bold: ["thriftily", "reluctantly", "grudgingly", "sparingly", "stingily"] },
+  { s: "Every morning the city smelled of ___ and bread.", pos: "noun", common: ["coffee", "rain", "smoke", "gasoline", "flowers", "garbage", "butter"], bold: ["thunder", "pennies", "homework", "regret", "sawdust", "oranges"] },
+  { s: "The letter was ___ by the time it reached her.", pos: "adj", common: ["wet", "torn", "late", "crumpled", "old", "opened", "damp", "yellow"], bold: ["outdated", "forgiven", "unnecessary", "famous", "homesick", "sunburned"] },
+  { s: "We ___ through the forest until the stars came out.", pos: "past", common: ["walked", "ran", "wandered", "hiked", "drove", "rode", "went"], bold: ["argued", "sang", "bargained", "tiptoed", "stumbled", "philosophized"] },
+  { s: "Her voice was as ___ as a winter morning.", pos: "adj", common: ["cold", "cool", "clear", "crisp", "sharp", "quiet", "soft", "bright"], bold: ["unhurried", "honest", "stubborn", "rationed", "polite", "blank"] },
+  { s: "The dog guarded the ___ like it was treasure.", pos: "noun", common: ["bone", "house", "door", "ball", "toy", "food", "bowl", "yard"], bold: ["umbrella", "sock", "doormat", "mailman", "sandwich", "sunbeam"] },
+  { s: "Nobody noticed the ___ hanging over the door.", pos: "noun", common: ["sign", "picture", "horseshoe", "painting", "clock", "mirror", "light", "wreath"], bold: ["ultimatum", "rumor", "silence", "promise", "deadline", "apology"] },
+  { s: "The train arrived ___, and nobody got off.", pos: "adv", common: ["late", "early", "quietly", "slowly", "empty", "finally", "suddenly"], bold: ["apologetically", "sideways", "backwards", "unannounced", "politely", "nervously"] },
+  { s: "He wrote her a ___ poem and never sent it.", pos: "adj", common: ["love", "short", "long", "sad", "beautiful", "secret", "little"], bold: ["furious", "waterproof", "itemized", "cowardly", "accidental", "eleven-line"] },
+  { s: "The moon looked ___ tonight.", pos: "adj", common: ["bright", "full", "big", "beautiful", "orange", "huge", "lonely", "pale"], bold: ["unconvinced", "overdressed", "borrowed", "embarrassed", "unpaid", "rehearsed"] },
+  { s: "In the attic, they found a ___ full of photographs.", pos: "noun", common: ["box", "trunk", "album", "suitcase", "chest", "drawer", "bag", "folder"], bold: ["birdcage", "piano", "bathtub", "teapot", "coffin", "fishbowl"] }
+];
+const POS_NAME = { adj: "a describing word (adjective)", noun: "a thing or person (noun)", past: "an action in the past tense", adv: "a word describing how (adverb)" };
+const FUNCTION = new Set("the a an and or but of to in on at by for with from as is are was were be been it its he she they we you i me him her them my your our their this that these those not no yes so if then than very just too also only".split(" "));
+const ADJ = new Set("good new first last long great little own other old right big high different small large next early young important few public bad same able late hard real best better sure free full special clear whole strong easy close dark short white black red blue green gray grey brown yellow pink purple quiet loud soft warm cold hot cool wet dry happy sad angry tired lonely strange odd quick slow bright pale empty heavy light thin thick deep shallow sweet bitter sour rich poor brave kind cruel calm wild gentle rough smooth sharp dull clean dirty tiny huge broken lost secret silent golden silver hollow plain fresh stale ancient modern busy lazy proud shy bold weak tender fierce honest polite rude cheap simple tall narrow wide round square flat crooked tidy messy ugly pretty beautiful lovely handsome fair true false fake late early dead alive awake asleep afraid alone glad nervous jealous curious anxious gentle humble eager giant sick sore blind deaf mad glad grim keen vast dim".split(" "));
+const looksAdj = w => ADJ.has(w) || /(ous|ful|less|ive|ish|able|ible|ic|al)$/.test(w) && !/(animal|signal|metal|petal|pedal|medal|crystal|festival|hospital|capital|arrival|music|magic|traffic|picnic|clinic|attic|olive|detective|table|cable|bible|fable|bubble|candle|dish|fish|wish|radish|relish|polish|parish)$/.test(w) || [...ADJ].some(a => a.length >= 4 && w.length > a.length + 1 && w.endsWith(a));
+const ADV = new Set("late early fast soon again home alone always never often seldom rarely almost backwards forwards sideways twice once together apart well hard straight away aloud abroad indoors outdoors upstairs downstairs".split(" "));
+const IRREG = new Set("ran went fell sang swam flew drove rode crept wept slept spoke broke woke wrote rose froze stole chose grew threw knew drew blew came became sat stood took shook made said told sold held felt left kept meant met paid read led fed fought thought brought bought caught taught sought struck hung swung stung spun won began rang sank shrank drank stank sprang ate saw gave forgave hid bit lit slid stuck dug fled leapt lept dreamt dreamed knelt spilt burnt learnt".split(" "));
+const FREQ = new Set("time person year way day thing man world life hand part child eye woman place work week case point government company number group problem fact house door room water night light money story book word home city dog cat car road tree sky sun moon rain snow wind fire food bread coffee box bag table chair window wall floor bed love heart head face voice friend family mother father girl boy school letter paper picture music song bell clock sign mirror ball toy bone garden flower river sea ocean forest hill mountain star walked ran went came looked turned said told knocked hit fell beat played moved".split(" "));
+function rateWord(raw, p) {
+  const w = raw.trim().toLowerCase();
+  const notes = [];
+  if (!/^[a-z][a-z'-]{1,24}$/.test(w)) return { sense: 0, creative: 0, notes: ["Use a single real word, letters only."] };
+  if (/(.)\1\1/.test(w) || !/[aeiouy]/.test(w)) return { sense: 0, creative: 0, notes: ["That doesn't look like a word."] };
+  if (FUNCTION.has(w)) return { sense: 1, creative: 0, notes: ["A small grammar word can't carry the blank."] };
+  const known = p.common.includes(w) || p.bold.includes(w);
+  let fit = 0; // 0 = unsure, 1 = probably, 2 = clearly
+  if (known) fit = 2;
+  else if (p.pos === "adj") fit = ADJ.has(w) ? 2 : looksAdj(w) ? 1 : FREQ.has(w) ? -1 : /(ous|ful|less|ive|able|ible|al|ic|ish|y|ed|ent|ant|ary|some|like)$/.test(w) ? 1 : /ly$/.test(w) ? -1 : 0;
+  else if (p.pos === "adv") fit = ADV.has(w) ? 2 : /ly$/.test(w) ? 2 : /(ward|wards|ways|wise)$/.test(w) ? 1 : -1;
+  else if (p.pos === "past") fit = IRREG.has(w) ? 2 : /ed$/.test(w) ? 2 : /(ing|ly)$/.test(w) ? -1 : -1;
+  else if (p.pos === "noun") fit = looksAdj(w) ? -1 : /ly$/.test(w) && !/(belly|lily|fly|family|ally|jelly|bully|holly)$/.test(w) ? -1 : /(ed|ing)$/.test(w) && !/(bed|sled|shed|seed|weed|need|thing|ring|king|wing|string|spring|ceiling|building|wedding|pudding|painting|evening|morning)$/.test(w) ? 0 : /(tion|ness|ment|ity|er|or|ist|ism|ship|hood|ure|ance|ence|age|dom|ery|let|ette)$/.test(w) || FREQ.has(w) ? 2 : 1;
+  let sense = { 2: 10, 1: 7, 0: 5, "-1": 2 }[fit];
+  notes.push(fit >= 2 ? `Fits: the blank needs ${POS_NAME[p.pos]}, and this is one.` : fit === 1 ? `Probably fits: it looks like ${POS_NAME[p.pos]}.` : fit === 0 ? `Not sure it fits: the blank needs ${POS_NAME[p.pos]}.` : `Doesn't fit: the blank needs ${POS_NAME[p.pos]}.`);
+  let creative;
+  if (p.common.includes(w)) { creative = 2 + (p.common.length - p.common.indexOf(w)) % 2; notes.push("One of the answers most people give."); }
+  else if (p.bold.includes(w)) { creative = 9; notes.push("A surprising choice that still works."); }
+  else if (FREQ.has(w) || ADJ.has(w) && w.length < 6) { creative = 5; notes.push("An everyday word, used somewhere new."); }
+  else { creative = Math.min(10, 6 + (w.length >= 8 ? 2 : 0) + (w.length >= 11 ? 1 : 0) + (/-/.test(w) ? 1 : 0)); notes.push("An unusual word for this sentence."); }
+  if (sense < 5) { creative = Math.min(creative, sense + 1); notes.push("Creativity only counts when the word makes sense."); }
+  return { sense, creative, notes };
+}
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+function gameState() { if (!S.game || S.game.day !== today()) S.game = { day: today(), done: {}, streak: (S.game && S.game.streak) || 0 }; return S.game; }
+let gi = null; // current prompt index
+function nextPrompt() { const g = gameState(); const left = PROMPTS.map((_, i) => i).filter(i => !(i in g.done)); return left.length ? left[Math.floor(Math.random() * left.length)] : null; }
+function renderGame() {
+  cur = null; onScreen = [];
+  const g = gameState(), done = Object.keys(g.done).length;
+  if (gi === null || gi in g.done) gi = nextPrompt();
+  const box = $("#game-box");
+  if (gi === null) { box.innerHTML = `<div class="g-card"><h2>That's every sentence for today.</h2><p>You played ${done} of ${PROMPTS.length}. New sentences unlock tomorrow. You have ${S.passes || 0} line pass${S.passes === 1 ? "" : "es"} to spend in the market.</p><a class="btn" href="#market">Go to the market</a></div>`; return; }
+  const p = PROMPTS[gi], [a, b] = p.s.split("___");
+  box.innerHTML = `<form class="g-card" id="g-form" autocomplete="off">
+    <p class="genre">Sentence ${done + 1} of ${PROMPTS.length} today · the blank needs ${POS_NAME[p.pos]}</p>
+    <p class="g-sentence">${esc(a)}<label class="g-blank"><span class="sr">Your word</span><input id="g-word" maxlength="25" autocapitalize="off" spellcheck="false"></label>${esc(b)}</p>
+    <p class="g-help">Choose the word that fits but that nobody else would think of. Pasting is refused.</p>
+    <p class="actions"><button class="btn" type="submit">Rate my word</button></p>
+  </form>`;
+  const inp = $("#g-word"); inp.addEventListener("paste", e => { e.preventDefault(); toast("Type it yourself."); }); inp.focus({ preventScroll: true });
+  $("#g-form").addEventListener("submit", e => { e.preventDefault(); playWord(inp.value); });
+}
+function playWord(word) {
+  const p = PROMPTS[gi], r = rateWord(word, p), g = gameState();
+  if (!word.trim()) return;
+  const total = r.sense * 0.6 + r.creative * 0.4;
+  const earn = r.sense >= 5 ? Math.round(total / 2) : 0, pass = r.sense >= 7 && r.creative >= 8;
+  g.done[gi] = { w: word.trim(), ...r }; g.streak = earn ? g.streak + 1 : 0;
+  if (earn) addTokens(earn);
+  if (pass) S.passes = (S.passes || 0) + 1;
+  store.save(); renderHud();
+  const filled = p.s.replace("___", `<mark>${esc(word.trim())}</mark>`);
+  const others = p.common.slice(0, 2).concat(p.bold.slice(0, 2));
+  $("#game-box").innerHTML = `<div class="g-card">
+    <p class="g-sentence done">${filled.split(/(<mark>.*<\/mark>)/).map((x, i) => i % 2 ? x : esc(x)).join("")}</p>
+    <div class="meters">
+      <div><span>Makes sense</span><b>${r.sense}/10</b><i><em style="width:${r.sense * 10}%"></em></i></div>
+      <div><span>Creativity</span><b>${r.creative}/10</b><i><em style="width:${r.creative * 10}%"></em></i></div>
+    </div>
+    <ul class="g-notes">${r.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>
+    <p class="g-reward">${earn ? `+${earn} token${earn === 1 ? "" : "s"}` : "No tokens this time"}${pass ? " · <strong>+1 line pass</strong> (buy any continuation for free)" : ""}</p>
+    <p class="g-others">Other players chose: ${others.map(o => `<em>${esc(o)}</em>`).join(", ")}</p>
+    <p class="actions"><button class="btn" type="button" id="g-next">Next sentence</button></p>
+  </div>`;
+  $("#g-next").addEventListener("click", () => { gi = null; renderGame(); });
+}
+
 // ---------- tokens ----------
-function addTokens(n, quiet) { S.tokens = Math.max(0, S.tokens + n); renderHud(); if (n && !quiet) bumpHud(n < 0, n); }
+function addTokens(n, quiet) { S.tokens = Math.max(0, Math.round((S.tokens + n) * 1000) / 1000); store.save(); renderHud(); if (n && !quiet) bumpHud(n < 0, n); }
+// save on the way out too, so nothing earned is ever lost
+addEventListener("pagehide", () => store.save());
+document.addEventListener("visibilitychange", () => { if (document.hidden) store.save(); });
 function renderHud() {
   $("#hud-n").textContent = tok(S.tokens);
   $("#hud-bar").style.width = Math.min(S.earn / READ_MS, 1) * 100 + "%";
   $("#hud-sub").textContent = !cur ? "Open a story to earn by reading" : reading() ? "Reading · 1 token every 10s" : "Paused · scroll or keep reading to earn";
   $("#hud").classList.toggle("idle", !!cur && !reading());
-  $("#hud-author").textContent = S.earnedAsAuthor ? `${S.earnedAsAuthor.toFixed(2)} earned as a writer` : "";
+  $("#hud-author").textContent = [S.passes ? `${S.passes} line pass${S.passes === 1 ? "" : "es"}` : "", S.earnedAsAuthor ? `${S.earnedAsAuthor.toFixed(2)} earned as a writer` : ""].filter(Boolean).join(" · ");
 }
 function bumpHud(neg, n) {
   const h = $("#hud"); h.classList.remove("bump", "neg"); void h.offsetWidth; h.classList.add("bump"); if (neg) h.classList.add("neg");
@@ -639,7 +738,7 @@ setInterval(() => {
 setInterval(() => { renderTicker(); if (!$("#view-market").hidden) renderMarket(); }, 30000);
 
 // ---------- routing ----------
-const VIEWS = ["market", "story", "new", "drafts", "rules", "why"];
+const VIEWS = ["market", "story", "new", "drafts", "game", "rules", "why"];
 function route() {
   const h = location.hash.slice(1) || "market";
   const view = h.startsWith("s-") ? "story" : VIEWS.includes(h) ? h : "market";
@@ -652,6 +751,7 @@ function route() {
   if (view === "market") renderMarket();
   if (view === "new") renderNew();
   if (view === "drafts") renderDrafts();
+  if (view === "game") renderGame();
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", route);
