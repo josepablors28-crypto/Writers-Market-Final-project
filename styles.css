@@ -1,0 +1,147 @@
+/* VOICE: literary, slow, a little wry about markets
+   IDEA: the market page of a newspaper crossed with a manuscript
+   PICTURE: the listing board and the writing desk, with live replays of handwriting
+   COLOUR/TYPE: paper white, ink black, vermilion for care rising, pen blue for the reader's marks; Fraunces, Newsreader, Inter Tight
+   LAYOUT: ticker band, hero with the care index, listing grid; story page reads top to bottom */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6f5f1,#121316);--paper:light-dark(#ffffff,#1b1c20);--ink:light-dark(#17171a,#ecebe6);
+  --mute:light-dark(#5d5d63,#a2a2a8);--line:light-dark(#dcdad3,#2e2f35);
+  --care:light-dark(#d23a1f,#ff7a5e);--pen:light-dark(#2147c9,#8aa6ff);--down:light-dark(#6b6b70,#8d8d93);
+  --band:light-dark(#17171a,#0a0a0c);--band-ink:#f6f5f1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Newsreader",Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
+.ui,.nav,.brand,.board-head p,.meta,.btn,.price,.chip,.foot,.back,.hero-meta,figcaption,.ticker{font-family:"Inter Tight",system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--paper);padding:8px 12px;z-index:9}
+
+/* ticker */
+.ticker{background:var(--band);color:var(--band-ink);overflow:hidden;white-space:nowrap;font-size:14px;font-weight:600}
+.ticker-track{display:inline-flex;gap:36px;padding:9px 0;animation:tick 60s linear infinite}
+.ticker:hover .ticker-track{animation-play-state:paused}
+.tk{display:inline-flex;gap:8px;align-items:baseline}
+.tk .up{color:#ff8a6e}.tk .dn{color:#a9a9ae}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* header */
+.top{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;padding:18px max(5vw,16px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:18px}
+.brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--care);color:#fff;font-family:"Fraunces",serif;font-size:19px}
+.nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav a{text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}
+.nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+
+main{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px) 40px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end;padding:clamp(28px,5vw,64px) 0 28px}
+.hero h1{font-size:clamp(34px,5.2vw,56px)}
+.lede{font-size:clamp(18px,2vw,21px);color:var(--mute);margin:16px 0 0;max-width:38em}
+.hero-meta{font-size:14px;color:var(--mute);margin-top:18px}
+.hero-fig{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 16px 10px}
+.hero-fig figcaption{display:flex;align-items:baseline;gap:10px;font-size:14px;color:var(--mute)}
+.hero-fig strong{font-size:30px;color:var(--ink);font-weight:700}
+.hero-fig em{font-style:normal;font-weight:700}
+#index-spark{width:100%;height:120px;display:block;margin-top:6px}
+.up{color:var(--care)}.dn{color:var(--down)}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+
+/* board */
+.board-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 20px;border-top:3px solid var(--ink);padding-top:12px;margin-top:10px}
+.board-head h2{font-size:26px}
+.board-head p{margin:0;color:var(--mute);font-size:15px;max-width:46em}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:18px}
+.card{display:flex;flex-direction:column;gap:10px;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px;text-decoration:none;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-2px);border-color:var(--ink)}
+.card .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.card h3{font-size:22px}
+.card .by{font-family:"Inter Tight",sans-serif;font-size:13px;color:var(--mute)}
+.card blockquote{margin:0;font-style:italic;font-size:16px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.price{font-weight:700;font-size:22px;white-space:nowrap}
+.chg{font-family:"Inter Tight",sans-serif;font-weight:700;font-size:14px;white-space:nowrap}
+.spark{width:100%;height:44px;display:block}
+.meta{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px}
+.card.fading{border-style:dashed}
+.card.fading blockquote,.card.fading h3{opacity:.45}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;border:1px solid currentColor}
+
+/* story page */
+.back{display:inline-flex;align-items:center;min-height:44px;margin-top:18px;font-weight:600;font-size:15px;text-decoration:none;color:var(--mute)}
+.story{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:clamp(20px,4vw,48px);padding:10px 0 30px}
+@media(max-width:900px){.story{grid-template-columns:1fr}}
+.story-head h1{font-size:clamp(32px,5vw,50px)}
+.story-head .by{font-family:"Inter Tight",sans-serif;color:var(--mute);font-size:15px;margin-top:8px}
+.passage{margin:26px 0 10px;padding:22px 24px;background:var(--paper);border-left:4px solid var(--care);border-radius:0 10px 10px 0;font-size:clamp(19px,2.3vw,23px);line-height:1.55}
+.passage p{margin:0;white-space:pre-line}
+.passage .tr{margin-top:12px;font-size:16px;color:var(--mute);font-style:italic}
+.passage cite{display:block;margin-top:12px;font:600 13px "Inter Tight",sans-serif;font-style:normal;color:var(--mute)}
+.why-note{color:var(--mute);font-size:16px;margin:12px 0 0}
+.chain-h{font-size:22px;margin:34px 0 4px}
+.chain-sub{margin:0 0 12px;color:var(--mute);font-size:15px}
+.chain{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.ln{padding:16px 0;border-bottom:1px solid var(--line)}
+.ln-text{font-size:20px;line-height:1.5;cursor:pointer;margin:0;border-radius:4px;transition:background .2s}
+.ln-text:hover{background:color-mix(in srgb,var(--pen) 7%,transparent)}
+.ln-text.under{text-decoration:underline;text-decoration-color:var(--pen);text-decoration-thickness:2px;text-underline-offset:5px}
+.ln-text.typing::after{content:"";display:inline-block;width:2px;height:1em;background:var(--care);margin-left:2px;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.ln.flag .ln-text{color:var(--mute);font-style:italic}
+.ln .meta{margin-top:6px}
+.ln .meta button{background:none;border:0;padding:0;color:var(--pen);font-weight:700;font-size:13px;min-height:28px}
+.ln.sample .who::after{content:" · sample";color:var(--mute)}
+.story.fading .passage,.story.fading .ln-text{opacity:.5}
+
+/* side panel */
+.story aside{display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px}
+.panel h2{font-size:17px;font-family:"Inter Tight",sans-serif;font-weight:700;margin-bottom:6px}
+.panel .price{font-size:34px}
+.panel .spark{height:60px}
+.panel p{margin:6px 0 0;font-size:15px;color:var(--mute)}
+
+/* reading gate + desk */
+.gate{margin-top:26px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px}
+.gate h2{font-size:22px}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:12px 0 6px}
+.bar i{display:block;height:100%;width:0;background:var(--care);transition:width .4s}
+.gate .ui{font-size:14px;color:var(--mute)}
+.desk{margin-top:26px;background:var(--paper);border:2px solid var(--ink);border-radius:12px;padding:18px}
+.desk h2{font-size:24px}
+.constraint{margin:8px 0 14px;font-size:18px}
+.desk label{font:600 14px "Inter Tight",sans-serif;display:block;margin:10px 0 6px}
+.desk textarea{width:100%;min-height:120px;resize:vertical;font:20px/1.5 "Newsreader",serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px}
+.desk input{width:100%;max-width:280px;font:16px "Inter Tight",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
+.live{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.live div{background:var(--bg);border-radius:8px;padding:8px 10px;font-family:"Inter Tight",sans-serif}
+.live b{display:block;font-size:20px}
+.live span{font-size:12px;color:var(--mute)}
+@media(max-width:520px){.live{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.checks{list-style:none;padding:0;margin:8px 0 14px;font:14px "Inter Tight",sans-serif}
+.checks li{padding:3px 0;color:var(--mute)}
+.checks li.ok{color:var(--ink)}
+.checks li::before{content:"○ ";color:var(--mute)}
+.checks li.ok::before{content:"● ";color:var(--care)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:10px;border:0;background:var(--care);color:#fff;font-weight:700;font-size:16px}
+.btn[disabled]{background:var(--line);color:var(--mute);cursor:not-allowed}
+.done{margin-top:26px;padding:18px;border-radius:10px;background:var(--paper);border:1px dashed var(--line)}
+
+/* prose pages */
+.prose{max-width:720px;padding:clamp(28px,5vw,64px) 0}
+.prose h1{font-size:clamp(32px,5vw,50px)}
+.prose p{margin:16px 0 0}
+.rules{padding-left:1.2em;margin:24px 0 0}
+.rules li{margin:0 0 14px;padding-left:4px}
+.note{font-size:15px;color:var(--mute)}
+.prose a{color:var(--pen)}
+
+.foot{border-top:1px solid var(--line);padding:22px max(5vw,16px);display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;font-size:14px;color:var(--mute)}
+.foot p{margin:0}
+.link-btn{background:none;border:0;color:var(--mute);text-decoration:underline;min-height:44px;font-size:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font:600 15px "Inter Tight",sans-serif;transition:transform .3s;max-width:calc(100vw - 32px);z-index:10;visibility:hidden}
+.toast.show{transform:translate(-50%,0);visibility:visible}
