@@ -4,10 +4,10 @@
    COLOUR/TYPE: paper white, ink black, vermilion for care rising, pen blue for the reader's marks; Fraunces, Newsreader, Inter Tight
    LAYOUT: ticker band, hero with the care index, listing grid; story page reads top to bottom */
 :root{color-scheme:light dark;
-  --bg:light-dark(#f6f5f1,#121316);--paper:light-dark(#ffffff,#1b1c20);--ink:light-dark(#17171a,#ecebe6);
-  --mute:light-dark(#5d5d63,#a2a2a8);--line:light-dark(#dcdad3,#2e2f35);
+  --bg:light-dark(#ece2cf,#1a1712);--paper:light-dark(#f7f0e2,#25211a);--ink:light-dark(#2a2118,#efe6d4);
+  --mute:light-dark(#6e604c,#b3a690);--line:light-dark(#d6c8ae,#3a332a);
   --care:light-dark(#d23a1f,#ff7a5e);--pen:light-dark(#2147c9,#8aa6ff);--down:light-dark(#6b6b70,#8d8d93);
-  --band:light-dark(#17171a,#0a0a0c);--band-ink:#f6f5f1}
+  --band:light-dark(#2a2118,#0e0c09);--band-ink:#f3ead8}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:20px}
@@ -40,15 +40,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 main{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px) 40px}
 
 /* hero */
-.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end;padding:clamp(28px,5vw,64px) 0 28px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,4vw,56px);align-items:end;padding:clamp(28px,5vw,64px) 0 28px}
 .hero h1{font-size:clamp(34px,5.2vw,56px)}
 .lede{font-size:clamp(18px,2vw,21px);color:var(--mute);margin:16px 0 0;max-width:38em}
 .hero-meta{font-size:14px;color:var(--mute);margin-top:18px}
-.hero-fig{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 16px 10px}
-.hero-fig figcaption{display:flex;align-items:baseline;gap:10px;font-size:14px;color:var(--mute)}
-.hero-fig strong{font-size:30px;color:var(--ink);font-weight:700}
-.hero-fig em{font-style:normal;font-weight:700}
-#index-spark{width:100%;height:120px;display:block;margin-top:6px}
+.hero-fig{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:22px 22px 14px}
+.hero-fig figcaption{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;font-size:16px;color:var(--mute)}
+.hero-fig strong{font-size:clamp(40px,5vw,56px);line-height:1;color:var(--ink);font-weight:700}
+.hero-fig em{font-style:normal;font-weight:700;font-size:18px}
+.hero-fig .idx-note{display:block;width:100%;font-size:13px}
+#index-spark{width:100%;height:clamp(180px,24vw,260px);display:block;margin-top:12px}
 .up{color:var(--care)}.dn{color:var(--down)}
 @media(max-width:760px){.hero{grid-template-columns:1fr}}
 
@@ -189,3 +190,13 @@ main{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px) 40px}
 .toast{bottom:92px}
 .foot{padding-bottom:96px}
 @media(max-width:520px){.hud{right:10px;bottom:10px;min-width:0}.hud small{display:none}}
+
+.cont-label{margin:6px 0 6px;font-size:14px;color:var(--mute)}
+.cont{margin:0 0 16px;padding:12px 16px;border-left:3px solid var(--line);background:var(--bg);border-radius:0 8px 8px 0;font-size:19px;line-height:1.5;white-space:pre-line}
+.hud.idle .hud-coin{background:#8a7d68}
+.hud.idle small{opacity:1;color:#e8c9a0}
+.prose h2{font-size:26px;margin-top:34px}
+.formula{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.formula li{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.formula b{font-family:"Inter Tight",sans-serif;white-space:nowrap}
+.desk .swatch,.desk .pill{display:inline-flex;align-items:center;margin:0;font-weight:400}

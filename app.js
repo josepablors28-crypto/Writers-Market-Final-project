@@ -86,7 +86,7 @@ const store = {
   load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } },
   save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 };
-const FRESH = () => ({ lines: {}, votes: {}, owned: {}, path: {}, dwell: {}, tended: {}, tokens: 10, earn: 0 });
+const FRESH = () => ({ lines: {}, votes: {}, owned: {}, path: {}, dwell: {}, tended: {}, tokens: 10, earn: 0, buys: [], dwellH: {} });
 let S = Object.assign(FRESH(), store.load());
 
 // ---------- writing process ----------
@@ -134,29 +134,30 @@ function allLines(id) {
   const mine = (S.lines[id] || []).map(l => ({ ...l, base: 0, st: stats(l.hist, l.flag) }));
   return seeds.concat(mine).map(l => ({ ...l, votes: l.base + (S.votes[l.key] || 0) }));
 }
-function lastTended(id) { return Math.max(0, ...allLines(id).map(l => l.ts), S.tended[id] || 0); }
-function price(id) {
-  const ls = allLines(id);
-  let p = 100 + ls.reduce((a, l) => a + lineValue(l.st), 0);
-  p += (S.dwell[id] || 0) / 1000 * 0.05;
-  p += ls.reduce((a, l) => a + l.votes, 0) * 1.5;
-  const idle = (Date.now() - lastTended(id)) / DAY;
-  p -= Math.min(Math.max(idle - 1, 0) * 3, 30);
+// Price at any moment t, rebuilt from what actually happened up to t (no random movement).
+const HOUR = 36e5;
+function priceAt(id, t) {
+  const ls = allLines(id).filter(l => l.ts <= t);
+  const have = new Set(ls.map(l => l.key));
+  let p = 100 + ls.reduce((a, l) => a + lineValue(l.st), 0);                          // value of each line, from how it was written
+  p += ls.reduce((a, l) => a + l.base, 0) * 1.5;                                        // sample votes
+  const buys = (S.buys || []).filter(b => b.ts <= t && have.has(b.key));
+  p += buys.length * 1.5;                                                                // your votes
+  const dh = S.dwellH[id] || {};
+  const readMs = Object.entries(dh).filter(([h]) => +h * HOUR <= t).reduce((a, [, ms]) => a + ms, 0);
+  p += readMs / 1000 * 0.05;                                                             // reading time: +3 per minute
+  const last = Math.max(0, ...ls.map(l => l.ts), ...buys.map(b => b.ts), ...Object.keys(dh).map(h => +h * HOUR).filter(x => x <= t));
+  p -= Math.min(Math.max((t - last) / DAY - 1, 0) * 3, 30);                             // quiet stories lose up to 30
   return p;
 }
-const fading = id => (Date.now() - lastTended(id)) / DAY > 3;
-
-// history for sparklines: 24 seeded points ending at the live price
-const HIST = {};
-function history(id) {
-  if (!HIST[id]) {
-    const r = rng(id + "h"), end = price(id), pts = [];
-    let v = end - 6 + r() * 4;
-    for (let i = 0; i < 23; i++) { pts.push(v); v += (r() - 0.45) * 2.2; }
-    HIST[id] = pts;
-  }
-  return HIST[id].concat([price(id)]);
+const price = id => priceAt(id, Date.now());
+function lastTended(id) {
+  const dh = Object.keys(S.dwellH[id] || {}).map(h => +h * HOUR);
+  return Math.max(0, ...allLines(id).map(l => l.ts), ...(S.buys || []).filter(b => b.key.startsWith(id + "-")).map(b => b.ts), ...dh);
 }
+const fading = id => (Date.now() - lastTended(id)) / DAY > 3;
+// the last 7 days, 25 points, each computed from the record
+function history(id) { const now = Date.now(); return Array.from({ length: 25 }, (_, i) => priceAt(id, now - 7 * DAY + i * 7 * DAY / 24)); }
 function spark(svg, pts, w = 300, h = 60) {
   const lo = Math.min(...pts), hi = Math.max(...pts), span = hi - lo || 1;
   const xy = pts.map((v, i) => [i / (pts.length - 1) * w, h - 4 - (v - lo) / span * (h - 8)]);
@@ -267,7 +268,8 @@ function renderDesk() {
   const tip = tipKey(cur), after = tip ? allLines(cur).find(l => l.key === tip) : null;
   slot.innerHTML = `<form class="desk" id="desk" autocomplete="off">
     <h2>Write what comes next</h2>
-    <p class="constraint">${after ? `Continuing after “${esc(after.text.length > 70 ? after.text.slice(0, 70) + "…" : after.text)}”` : "Continuing straight after the passage."}</p>
+    <p class="ui cont-label">${after ? `Continuing after ${esc(after.who || "Anonymous")}'s line:` : "Continuing straight after the passage:"}</p>
+    <blockquote class="cont" style='${after ? lineStyle(after) : ""}'>${esc(after ? after.text : STORIES.find(x => x.id === cur).text)}</blockquote>
     <div class="styler">
       <fieldset><legend>Font</legend>${Object.entries(FONTS).map(([k, [name, css]], i) => `<label class="pill"><input type="radio" name="w-font" value="${k}" ${i ? "" : "checked"}><span style='font-family:${css}'>${name}</span></label>`).join("")}</fieldset>
       <fieldset><legend>Color</legend>${Object.entries(COLORS).map(([k, name], i) => `<label class="swatch" title="${name}"><input type="radio" name="w-color" value="${k}" ${i ? "" : "checked"}><span style="background:var(--c-${k})"></span><em>${name}</em></label>`).join("")}</fieldset>
@@ -334,6 +336,7 @@ function buy(key) {
     addTokens(-BUY);
     S.owned[key] = 1;
     S.votes[key] = (S.votes[key] || 0) + 1;
+    S.buys.push({ key, ts: Date.now() });
     toast(`Bought. Your vote is in, and the line joins your path.`);
   }
   S.path[id] = pathOf(id).map(l => l.key).concat([key]);
@@ -364,7 +367,8 @@ function addTokens(n) { S.tokens = Math.max(0, S.tokens + n); renderHud(); if (n
 function renderHud() {
   $("#hud-n").textContent = S.tokens;
   $("#hud-bar").style.width = Math.min(S.earn / READ_MS, 1) * 100 + "%";
-  $("#hud-sub").textContent = cur ? "Reading earns 1 token every 10s" : "Open a story to earn by reading";
+  $("#hud-sub").textContent = !cur ? "Open a story to earn by reading" : reading() ? "Reading · 1 token every 10s" : "Paused · scroll or keep reading to earn";
+  $("#hud").classList.toggle("idle", !!cur && !reading());
 }
 function bumpHud(neg, n) {
   const h = $("#hud"); h.classList.remove("bump", "neg"); void h.offsetWidth; h.classList.add("bump"); if (neg) h.classList.add("neg");
@@ -373,7 +377,7 @@ function bumpHud(neg, n) {
 function updateDwell() {
   const el = $("#sp-dwell"); if (!el) return;
   const total = Math.round((S.dwell[cur] || 0) / 1000);
-  el.textContent = `${Math.floor(total / 60)}m ${total % 60}s spent reading this story. Every 10 seconds of reading earns you a token, and adds to the story's price.`;
+  el.textContent = `${Math.floor(total / 60)}m ${total % 60}s spent reading this story. Every 10 seconds of active reading (scrolling, moving or typing on the page) earns you a token and adds to the story's price. Leaving the tab open earns nothing.`;
 }
 
 document.addEventListener("click", e => {
@@ -382,15 +386,21 @@ document.addEventListener("click", e => {
   const c = e.target.closest("[data-cut]"); if (c) cut(+c.dataset.cut);
 });
 
-// ---------- clock: reading earns tokens, prices drift ----------
+// ---------- clock: only active reading earns tokens ----------
+// "Reading" means: a story is open, the tab is visible and focused, and you scrolled, moved,
+// touched or typed within the last 8 seconds. Leaving the page open does not earn anything.
+let lastAct = 0;
+const IDLE = 8000;
+for (const ev of ["scroll", "wheel", "pointermove", "pointerdown", "touchstart", "keydown"]) addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true });
+const reading = () => !!cur && !document.hidden && document.hasFocus() && Date.now() - lastAct < IDLE;
 let lastTick = Date.now(), saveAt = 0;
 setInterval(() => {
   const now = Date.now(), dt = Math.min(now - lastTick, 2000); lastTick = now;
-  if (cur && !document.hidden && document.hasFocus()) {
+  if (reading()) {
     S.dwell[cur] = (S.dwell[cur] || 0) + dt;
+    const hk = Math.floor(now / HOUR), dh = S.dwellH[cur] = S.dwellH[cur] || {}; dh[hk] = (dh[hk] || 0) + dt;
     S.earn += dt;
     if (S.earn >= READ_MS) { S.earn -= READ_MS; addTokens(1); }
-    if (S.dwell[cur] > 30000) S.tended[cur] = Math.max(S.tended[cur] || 0, now - 1);
     if (now - saveAt > 5000) { store.save(); saveAt = now; }
     updateDwell();
     const sp = $("#sp-price"); if (sp) sp.textContent = fmt(price(cur));
@@ -398,11 +408,10 @@ setInterval(() => {
   renderHud();
   if (draft) liveUpdate();
 }, 1000);
-setInterval(() => {
-  for (const s of STORIES) { const h = history(s.id); HIST[s.id] = h.slice(1, -1).concat([h[h.length - 1] + (Math.random() - 0.5) * 0.6]); }
+setInterval(() => { // prices only change through reading, writing, buying, or a story going quiet
   renderTicker();
   if (!cur && !$("#view-market").hidden) renderMarket();
-}, 6000);
+}, 30000);
 
 // ---------- routing ----------
 function route() {
@@ -418,7 +427,7 @@ function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.ad
 
 $("#reset").addEventListener("click", () => {
   const b = $("#reset");
-  if (b.dataset.armed) { S = FRESH(); store.save(); Object.keys(HIST).forEach(k => delete HIST[k]); b.textContent = "Reset this browser's market"; delete b.dataset.armed; route(); renderTicker(); renderHud(); toast("Market reset in this browser."); }
+  if (b.dataset.armed) { S = FRESH(); store.save(); b.textContent = "Reset this browser's market"; delete b.dataset.armed; route(); renderTicker(); renderHud(); toast("Market reset in this browser."); }
   else { b.dataset.armed = 1; b.textContent = "Click again to erase your lines and reading time"; setTimeout(() => { delete b.dataset.armed; b.textContent = "Reset this browser's market"; }, 4000); }
 });
 

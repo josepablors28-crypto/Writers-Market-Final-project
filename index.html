@@ -40,7 +40,7 @@
         <p class="hero-meta"><span id="hero-count">0</span> lines written by hand · <span id="hero-time">0 min</span> of reading recorded in this browser</p>
       </div>
       <figure class="hero-fig" aria-label="Market index over time">
-        <figcaption><span>Market index</span><strong id="index-val">0</strong><em id="index-chg"></em></figcaption>
+        <figcaption><span>Market index · last 7 days</span><strong id="index-val">0</strong><em id="index-chg"></em><span class="idx-note">The sum of every story's price. <a href="#rules">How prices are set</a></span></figcaption>
         <svg id="index-spark" viewBox="0 0 300 120" preserveAspectRatio="none" role="img" aria-label="Line chart of the market index"></svg>
       </figure>
     </div>
@@ -63,7 +63,7 @@
       <h1>How the market trades</h1>
       <p class="lede">Words are only worth what it cost a person to make them. These rules make that cost visible.</p>
       <ol class="rules">
-        <li><strong>Reading earns tokens.</strong> Every 10 seconds you spend reading a story earns one token. Your balance is always in the corner. Time only counts while the tab is open and in view.</li>
+        <li><strong>Reading earns tokens.</strong> Every 10 seconds of active reading earns one token. Active means you are scrolling, moving or typing on a story page. Leaving the tab open earns nothing. Your balance is always in the corner.</li>
         <li><strong>Stories branch.</strong> After each line, different writers may have continued in different directions. Each continuation shows its votes.</li>
         <li><strong>Buy a continuation to follow it.</strong> Buying costs 5 tokens. It gives that line your vote and adds it to your path. You can cut your path back at any point and choose a different branch.</li>
         <li><strong>Then write what comes next.</strong> Your line continues from the end of your path. Choose its font and color.</li>
@@ -71,6 +71,16 @@
         <li><strong>Effort pays.</strong> The more time, revisions and pauses in your writing, the more tokens you earn back. Text that appears all at once earns nothing.</li>
         <li><strong>Untended stories fade.</strong> A story nobody reads, buys into or writes in loses value and greys out.</li>
       </ol>
+      <h2 id="prices">How prices are set</h2>
+      <p>A story's price is rebuilt from its record every time you look. Nothing moves at random: a price only changes when someone reads, writes or buys, or when a story goes quiet.</p>
+      <ul class="formula">
+        <li><span>Every story starts at</span><b>100</b></li>
+        <li><span>Each line written, by how it was written (time up to 60s, revisions, pauses)</span><b>+4 to +54</b></li>
+        <li><span>Each vote a line receives (every purchase is a vote)</span><b>+1.5</b></li>
+        <li><span>Each minute of active reading</span><b>+3</b></li>
+        <li><span>Each day a story stays quiet, after the first</span><b>−3 (up to −30)</b></li>
+      </ul>
+      <p>The <strong>market index</strong> is the sum of all seven story prices. The ▲ or ▼ beside a price is its change over the last 7 days.</p>
       <p class="note">Everything is stored only in this browser. The sample lines already on the market were written for this project and are marked as samples.</p>
     </div>
   </section>
