@@ -69,10 +69,12 @@ const SEEDS = {
     { k: "b", p: null, who: "A.R.", text: "Returning library books, I noticed someone had pressed a leaf inside one.", ago: 1.4, votes: 6 },
     { k: "c", p: "a", who: "D.F.", text: "She never got the note right, but he clapped every time anyway.", ago: 0.4, votes: 4 },
     { k: "d", p: "a", who: "K.S.", text: "I bought the medicine and forgot, for a whole block, why I was in a hurry.", ago: 0.2, votes: 2 },
-    { k: "e", p: "b", who: "Y.T.", text: "I left it there, for the next reader to find.", ago: 0.9, votes: 3 }],
+    { k: "e", p: "b", who: "Y.T.", text: "I left it there, for the next reader to find.", ago: 0.9, votes: 3 },
+    { k: "f", p: "c", who: "A.R.", text: "We walked home whistling badly, which is the only way it's ever done.", ago: 0.25, votes: 5, end: 1, title: "Whistling Badly" }],
   holmes: [
     { k: "a", p: null, who: "W.H.", text: "Watson kept her photograph in a drawer he never admitted to opening.", ago: 0.7, votes: 6 },
     { k: "b", p: "a", who: "C.E.", text: "One rainy evening the drawer was empty, and the lock had not been forced.", ago: 0.3, votes: 4 },
+    { k: "d", p: "b", who: "P.Q.", text: "Holmes said nothing, but that night he played the violin until dawn.", ago: 0.1, votes: 2, end: 1, title: "The Empty Drawer" },
     { k: "c", p: null, who: "P.Q.", text: "Even Holmes, who forgot nothing useless, could not forget her voice.", ago: 1.6, votes: 3 }],
   worlds: [
     { k: "a", p: null, who: "V.K.", text: "Tonight the watchers had grown impatient, and the sky over Woking began to hum.", ago: 0.5, votes: 5 },
@@ -89,19 +91,22 @@ const SEEDS = {
   feathers: [
     { k: "a", p: null, who: "T.K.", text: "That my grandfather remembers my name next summer.", ago: 0.9, votes: 11 },
     { k: "b", p: null, who: "J.P.", text: "A letter, handwritten, arriving for no reason.", ago: 2.1, votes: 5 },
-    { k: "c", p: "a", who: "R.M.", text: "And that I remember to visit before he has to try.", ago: 0.5, votes: 6 }],
+    { k: "c", p: "a", who: "R.M.", text: "And that I remember to visit before he has to try.", ago: 0.5, votes: 6 },
+    { k: "d", p: "c", who: "T.K.", text: "And when I go, I'll go the long way, past his window.", ago: 0.3, votes: 4, end: 1, title: "The Long Way" }],
   grass: [
     { k: "a", p: null, who: "S.O.", text: "Rain on the window, uneven, like someone deciding whether to knock.", ago: 0.3, votes: 7 },
     { k: "b", p: null, who: "B.N.", text: "The fridge hums a note I only notice when it stops.", ago: 1.2, votes: 4 },
-    { k: "c", p: "a", who: "I.W.", text: "I didn't answer. I wanted to hear how it would decide.", ago: 0.2, votes: 3 }],
+    { k: "c", p: "a", who: "I.W.", text: "I didn't answer. I wanted to hear how it would decide.", ago: 0.2, votes: 3 },
+    { k: "d", p: "c", who: "S.O.", text: "It never knocked. Some things only need to be heard deciding.", ago: 0.15, votes: 3, end: 1, title: "Deciding" }],
   where: [
     { k: "a", p: null, who: "R.D.", text: "Where a sentence is read slowly before anyone replies to it.", ago: 1.1, votes: 8 },
     { k: "b", p: null, who: "L.M.", text: "Where the feed ends and you are allowed to be finished.", ago: 1.8, votes: 7 },
-    { k: "c", p: "b", who: "O.A.", text: "Where finishing is not the same as falling behind.", ago: 0.7, votes: 2 }],
+    { k: "c", p: "b", who: "O.A.", text: "Where finishing is not the same as falling behind.", ago: 0.7, votes: 2 },
+    { k: "d", p: "c", who: "L.M.", text: "Into that country, let me be allowed to stop.", ago: 0.4, votes: 2, end: 1, title: "Allowed to Stop" }],
   fatal: [
     { k: "a", p: null, who: "C.V.", text: "La silla no siente la espera; por eso nunca se cansa.", ago: 3.5, votes: 3 }],
   sincero: [
-    { k: "a", p: null, who: "E.H.", text: "From a kitchen where three languages argued over one pot.", ago: 6.2, votes: 2 }],
+    { k: "a", p: null, who: "E.H.", text: "From a kitchen where three languages argued over one pot.", ago: 9.5, votes: 2 }],
   summer: [
     { k: "a", p: null, who: "N.B.", text: "You are the second cup of coffee, the one I actually taste.", ago: 4.4, votes: 4 },
     { k: "b", p: "a", who: "G.H.", text: "Not the one that wakes me, the one I sit down for.", ago: 4.0, votes: 1 }]
@@ -111,7 +116,15 @@ const BUY = 5;             // tokens to buy a continuation (paid to its writer)
 const PUBLISH = 100;       // tokens to publish your own story
 const READ_MS = 10000;     // active reading that earns the reader 1 token
 const AUTHOR_RATE = 0.10;  // tokens per minute paid to each writer whose words are being read
-const IDLE = 8000;         // no scroll / move / touch / key for this long = not reading
+const IDLE = 8000;
+const END_VOTES = 3;       // votes an ending needs before the closing bell rings
+const DIVIDEND = 30;       // tokens split among a finished book's writers
+const HOLDER = 3;          // paid to you for each line you bought in a finished book
+const MATURE_LINES = 12;   // a story matures at this many lines...
+const TERM_DAYS = 21;      // ...or this many days after listing (7 for a daily line, 14 for a reader's story)
+const LISTED = new Date(2026, 11, 1).getTime();
+const OOP_DAYS = 7;        // a week with no reading, writing or buying = out of print
+const REVIVE = 20;         // tokens to bring a story back into print         // no scroll / move / touch / key for this long = not reading
 const FONTS = { garamond: ["Garamond", '"EB Garamond", Georgia, serif'], cormorant: ["Cormorant", '"Cormorant Garamond", Georgia, serif'], sans: ["Sans", '"Jost", system-ui, sans-serif'], hand: ["Handwritten", '"Caveat", cursive'], type: ["Typewriter", '"Courier Prime", "Courier New", monospace'] };
 const COLORS = { ink: "Ink", care: "Vermilion", pen: "Ink blue", moss: "Moss", plum: "Plum" };
 const ME = "you";
@@ -128,7 +141,7 @@ const ago = ts => { const m = (Date.now() - ts) / 6e4; return m < 1 ? "just now"
 
 // ---------- storage ----------
 const KEY = "writers-market-v2";
-const FRESH = () => ({ lines: {}, votes: {}, owned: {}, path: {}, dwell: {}, tokens: 10, earn: 0, passes: 0, game: null, buys: [], dwellH: {}, mine: [], drafts: [], paid: {}, earnedAsAuthor: 0 });
+const FRESH = () => ({ lines: {}, votes: {}, owned: {}, path: {}, dwell: {}, tokens: 10, earn: 0, passes: 0, game: null, buys: [], dwellH: {}, mine: [], drafts: [], paid: {}, earnedAsAuthor: 0, closed: {}, matured: {}, revived: {} });
 const store = {
   load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } },
   save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
@@ -180,7 +193,7 @@ function allLines(id) {
   const r = rng(id);
   const seeds = (SEEDS[id] || []).map(d => {
     const hist = synth(d.text, r);
-    return { key: `${id}-${d.k}`, parent: d.p ? `${id}-${d.p}` : null, who: d.who, text: d.text, hist, ts: NOW - d.ago * DAY, sample: true, base: d.votes, st: stats(hist) };
+    return { key: `${id}-${d.k}`, parent: d.p ? `${id}-${d.p}` : null, who: d.who, text: d.text, end: !!d.end, title: d.title, hist, ts: NOW - d.ago * DAY, sample: true, base: d.votes, st: stats(hist) };
   });
   const mine = (S.lines[id] || []).map(l => ({ ...l, base: 0, st: stats(l.hist, l.flag) }));
   return seeds.concat(mine).map(l => ({ ...l, votes: l.base + (S.votes[l.key] || 0) }));
@@ -194,6 +207,7 @@ function priceAt(id, t) {
   p += ls.reduce((a, l) => a + l.base, 0) * 1.5;
   const buys = S.buys.filter(b => b.ts <= t && have.has(b.key));
   p += buys.length * 1.5;
+  p += ls.filter(l => l.end && l.votes >= END_VOTES && closedAt(l) <= t).length * 20;
   const dh = S.dwellH[id] || {};
   p += Object.entries(dh).filter(([h]) => +h * HOUR <= t).reduce((a, [, ms]) => a + ms, 0) / 1000 * 0.05;
   const last = Math.max(c, ...ls.map(l => l.ts), ...buys.map(b => b.ts), ...Object.keys(dh).map(h => +h * HOUR).filter(x => x <= t));
@@ -203,9 +217,11 @@ function priceAt(id, t) {
 const price = id => priceAt(id, Date.now());
 function lastActive(id) {
   const dh = Object.keys(S.dwellH[id] || {}).map(h => +h * HOUR);
-  return Math.max(created(id), ...allLines(id).map(l => l.ts), ...S.buys.filter(b => b.key.startsWith(id + "-")).map(b => b.ts), ...dh);
+  return Math.max(created(id), (S.revived || {})[id] || 0, ...allLines(id).map(l => l.ts), ...S.buys.filter(b => b.key.startsWith(id + "-")).map(b => b.ts), ...dh);
 }
 const fading = id => (Date.now() - lastActive(id)) / DAY > 3;
+const outOfPrint = id => !matured(id) && (Date.now() - lastActive(id)) / DAY > OOP_DAYS;
+const inPrint = () => allStories().filter(s => !outOfPrint(s.id));
 function history(id) { const now = Date.now(); return Array.from({ length: 25 }, (_, i) => priceAt(id, now - 7 * DAY + i * 7 * DAY / 24)); }
 const change = id => { const h = history(id); return h[h.length - 1] - h[0]; };
 function spark(svg, pts, w = 300, h = 60, area) {
@@ -235,14 +251,14 @@ function pay(who, n) {
 // ---------- market page ----------
 let filter = "All", sortBy = "price";
 function renderTicker() {
-  const items = allStories().map(s => { const c = change(s.id); return `<span class="tk"><b>${esc(sym(s))}</b> <i>${esc(s.title)}</i> ${fmt(price(s.id))} <span class="${c >= 0 ? "up" : "dn"}">${c >= 0 ? "▲" : "▼"} ${fmt(Math.abs(c))}</span></span>`; }).join("");
+  const items = inPrint().map(s => { const c = change(s.id); return `<span class="tk"><b>${esc(sym(s))}</b> <i>${esc(s.title)}</i> ${fmt(price(s.id))} <span class="${c >= 0 ? "up" : "dn"}">${c >= 0 ? "▲" : "▼"} ${fmt(Math.abs(c))}</span></span>`; }).join("");
   $("#ticker").innerHTML = items + items;
 }
 function renderMarket() {
   renderDaily(); renderOfDay();
   const chips = ["All", "Daily line", ...GENRES, "Reader-published"];
   $("#filters").innerHTML = chips.map(g => `<button type="button" class="fchip" data-genre="${esc(g)}" aria-pressed="${filter === g}">${esc(g)}</button>`).join("");
-  let list = allStories().filter(s => filter === "All" || (filter === "Reader-published" ? s.own : s.genre === filter));
+  let list = inPrint().filter(s => filter === "All" || (filter === "Reader-published" ? s.own : s.genre === filter));
   const key = { price: s => -price(s.id), rising: s => -change(s.id), lines: s => -allLines(s.id).length, recent: s => -lastActive(s.id), oldest: s => s.year }[sortBy];
   list.sort((a, b) => key(a) - key(b));
   $("#board").innerHTML = list.length ? list.map(s => {
@@ -253,12 +269,12 @@ function renderMarket() {
       <span class="by">${esc(s.author)} · ${s.year}</span>
       <svg class="spark" data-id="${s.id}" preserveAspectRatio="none" aria-hidden="true"></svg>
       <blockquote>${esc(s.text.split("\n")[0])}</blockquote>
-      <div class="meta"><span>${ls.length} line${ls.length === 1 ? "" : "s"} · ${roots} branch${roots === 1 ? "" : "es"}</span>${fading(s.id) ? '<span class="chip dn">Fading · quiet for days</span>' : '<span class="chip up">Active</span>'}</div>
+      <div class="meta"><span>${ls.length} line${ls.length === 1 ? "" : "s"} · ${roots} branch${roots === 1 ? "" : "es"}</span>${statusChip(s.id)}</div>
     </a>`;
   }).join("") : `<p class="empty">No stories in ${esc(filter)} yet. <a href="#new">Publish the first one.</a></p>`;
   document.querySelectorAll("#board .spark").forEach(svg => spark(svg, history(svg.dataset.id), 300, 44));
   // index + stats
-  const ids = allStories().map(s => s.id);
+  const ids = inPrint().map(s => s.id);
   const idx = ids.map(history).reduce((acc, h) => h.map((v, i) => (acc[i] || 0) + v), []);
   const iv = idx[idx.length - 1], ic = iv - idx[0];
   $("#index-val").textContent = fmt(iv);
@@ -310,6 +326,7 @@ function renderStory(id) {
       <blockquote class="passage"><p style='${own ? lineStyle(s) : ""}'>${esc(s.text)}</p>${s.tr ? `<p class="tr">${esc(s.tr)}</p>` : ""}
         ${own ? `<cite>${info(stats(s.hist, s.flag))} · <button type="button" class="linkish" data-replay="story">▶ Replay writing</button></cite>` : `<cite><a href="${s.src}" target="_blank" rel="noopener">Read the full work on Project Gutenberg ↗</a></cite>`}</blockquote>
       ${s.why ? `<p class="why-note">${esc(s.why)}</p>` : ""}
+      ${storyBanner(id)}
       ${own ? `<p class="perk">This is your story. You can follow any branch for free and write in it as much as you like. You earn ${AUTHOR_RATE.toFixed(2)} tokens for every minute someone reads it.</p>` : ""}
 
       <h2 class="chain-h">Your path</h2>
@@ -325,6 +342,7 @@ function renderStory(id) {
     <aside>
       <div class="panel"><h2>Price</h2><span class="price" id="sp-price">${fmt(price(id))}</span> ${arrow(c)}<svg class="spark" id="sp-spark" preserveAspectRatio="none" aria-hidden="true"></svg>
         <p>${fading(id) ? "Fading: nobody has read or written here in days." : "Active recently."} ${allLines(id).length} lines across all branches. <a href="#rules">How prices are set</a></p></div>
+      <div class="panel"><h2>Term</h2><p>${maturityText(id)}</p></div>
       <div class="panel"><h2>Reading here</h2><p id="sp-dwell"></p></div>
     </aside>`;
   spark($("#sp-spark"), history(id), 300, 60, true);
@@ -338,8 +356,10 @@ function lineHTML(l, i) {
     <button type="button" data-replay="${l.key}">▶ Replay writing</button><button type="button" data-cut="${i}">Branch from here</button></div></li>`;
 }
 function optHTML(l, own) {
-  const owned = !!S.owned[l.key] || own, n = childrenOf(cur, l.key).length;
-  return `<div class="opt" data-key="${l.key}">
+  const owned = !!S.owned[l.key] || own, n = childrenOf(cur, l.key).length, shut = matured(cur) || outOfPrint(cur);
+  const endTag = l.end ? `<p class="end-tag">${l.votes >= END_VOTES ? `◆ The End · <a href="#b-${encodeURIComponent(l.key)}">finished book: ${esc(l.title || storyOf(cur).title)}</a>` : `◆ The End · ${l.votes} of ${END_VOTES} votes to ring the closing bell`}</p>` : "";
+  if (shut && !owned) return `<div class="opt${l.end ? " ending" : ""}" data-key="${l.key}">${endTag}<p class="ln-text" style='${lineStyle(l)}'>${esc(l.text)}</p><div class="meta"><span class="who">${esc(l.who || "Anonymous")}</span><span>${l.votes} votes</span></div><button class="btn ghost" type="button" disabled>${matured(cur) ? "Matured" : "Out of print"}</button></div>`;
+  return `<div class="opt${l.end ? " ending" : ""}" data-key="${l.key}">${endTag}
     <p class="ln-text" style='${lineStyle(l)}'>${esc(l.text)}</p>
     <div class="meta"><span class="who">${esc(l.who || "Anonymous")}${l.mine ? " (you)" : ""}</span><span>${l.votes} vote${l.votes === 1 ? "" : "s"}</span><span>${n} continuation${n === 1 ? "" : "s"} after it</span><button type="button" data-replay="${l.key}">▶ Replay</button></div>
     <button class="btn ${owned ? "ghost" : ""}" type="button" data-buy="${l.key}">${owned ? "Follow this path" : (S.passes || 0) > 0 ? "Buy · use a line pass" : `Buy · ${BUY} tokens`}</button></div>`;
@@ -384,6 +404,11 @@ function wireDesk(form, onSubmit) {
 function renderDesk() {
   const slot = $("#desk-slot"); if (!slot || !cur || $("#desk")) return;
   const tip = tipKey(cur), after = tip ? allLines(cur).find(l => l.key === tip) : null, s = storyOf(cur);
+  if (matured(cur) || outOfPrint(cur)) { slot.innerHTML = ""; return; }
+  if (after && after.end) {
+    slot.innerHTML = `<div class="the-end"><p class="orn">◆ The End ◆</p>${after.votes >= END_VOTES ? `<p>This branch is finished. It was printed into the Library as <em>${esc(after.title || s.title)}</em>.</p><p class="actions"><a class="btn" href="#b-${encodeURIComponent(after.key)}">Read the finished book</a><button class="btn ghost" type="button" data-cut="${pathOf(cur).length - 2}">Branch from the line before</button></p>` : `<p>This ending needs ${END_VOTES - after.votes} more vote${END_VOTES - after.votes === 1 ? "" : "s"}. When readers buy into it, the closing bell rings and the branch is printed as a book.</p><p class="actions"><button class="btn ghost" type="button" data-cut="${pathOf(cur).length - 2}">Branch from the line before</button></p>`}</div>`;
+    return;
+  }
   slot.innerHTML = `<form class="desk" id="desk" autocomplete="off">
     <h2>Write what comes next</h2>
     <p class="ui cont-label">${after ? `Continuing after ${esc(after.who || "Anonymous")}'s line:` : "Continuing straight after the opening:"}</p>
@@ -392,11 +417,14 @@ function renderDesk() {
     <label for="w-text">Write it here, by hand. Pasting is refused.</label>
     <textarea id="w-text" spellcheck="true"></textarea>
     ${liveHTML("tokens you'll earn")}
+    <label class="endbox"><input type="checkbox" id="w-end"> <span><b>This line ends the story.</b> Readers who buy into it vote to close it. At ${END_VOTES} votes the closing bell rings, the branch is printed into the Library and every writer on it is paid a dividend.</span></label>
+    <div id="w-end-more" hidden><label for="w-btitle">Title for the finished book</label><input id="w-btitle" maxlength="40" placeholder="${esc(s.title)}"></div>
     <label for="w-who">Sign it (initials or a name)</label>
     <input id="w-who" maxlength="24" placeholder="Anonymous">
     <p class="actions"><button class="btn" id="w-go" type="submit" disabled>Add my line</button><button class="btn ghost" id="w-save" type="button" disabled>Save draft</button></p>
   </form>`;
   wireDesk($("#desk"), publishLine);
+  $("#w-end").addEventListener("change", e => { $("#w-end-more").hidden = !e.target.checked; });
 }
 function checks(text) {
   const n = words(text), isStory = !!$("#newform");
@@ -422,6 +450,7 @@ function publishLine() {
   const ta = $("#w-text"); if (!draft || !ta || !checks(ta.value).every(c => c[1])) return;
   const id = cur, n = (S.lines[id] || []).length;
   const line = { key: `${id}-u${n}`, parent: tipKey(id), who: $("#w-who").value.trim() || "Anonymous", mine: true, text: ta.value.trim(), hist: draft.hist, flag: draft.flag, ts: Date.now(), ...styleOf() };
+  if ($("#w-end") && $("#w-end").checked) { line.end = true; line.title = $("#w-btitle").value.trim() || ""; }
   (S.lines[id] = S.lines[id] || []).push(line);
   S.owned[line.key] = 1;
   S.path[id] = pathOf(id).map(l => l.key).concat([line.key]);
@@ -431,7 +460,7 @@ function publishLine() {
   addTokens(got);
   dropDraft(); store.save(); draft = null;
   renderStory(id);
-  toast(isDaily ? `Today's line is yours. +${got} tokens, including the ${DAILY_BONUS}-token daily bonus.` : got ? `Your line is in. +${got} tokens for the work you put into it.` : "Your line is in.");
+  toast(line.end ? `Your ending is on the market. It needs ${END_VOTES} votes from other readers to ring the closing bell.` : isDaily ? `Today's line is yours. +${got} tokens, including the ${DAILY_BONUS}-token daily bonus.` : got ? `Your line is in. +${got} tokens for the work you put into it.` : "Your line is in.");
   const last = document.querySelector("#chain .ln:last-child"); if (last) last.scrollIntoView({ block: "center" });
 }
 function saveDraft() {
@@ -449,6 +478,7 @@ function saveDraft() {
 
 function buy(key) {
   const id = cur, own = !!mineStory(id);
+  if (matured(id) || outOfPrint(id)) { toast(matured(id) ? "This story has matured. Read its finished edition in the Library." : "This story is out of print. Revive it first."); return; }
   if (!S.owned[key] && !own) {
     const usePass = (S.passes || 0) > 0;
     if (!usePass && S.tokens < BUY) { toast(`You need ${BUY} tokens. Keep reading, or win a line pass in the word game.`); bumpHud(true); return; }
@@ -459,6 +489,7 @@ function buy(key) {
     S.votes[key] = (S.votes[key] || 0) + 1;
     S.buys.push({ key, ts: Date.now() });
     toast(`Bought. ${BUY} tokens went to ${l.who || "its writer"}, and the line joins your path.`);
+    if (l.end && l.votes + 1 >= END_VOTES && !S.closed[key]) { S.path[id] = pathOf(id).map(x => x.key).concat([key]); closingBell(id, key); return; }
   }
   S.path[id] = pathOf(id).map(l => l.key).concat([key]);
   store.save(); renderStory(id);
@@ -497,13 +528,14 @@ function windowHTML() {
   return `<div class="win ${sky.cls}" aria-hidden="true"><div class="sky" style="background:${sky.bg}">${stars}<span class="orb"></span><span class="roofs"></span></div><span class="panes"></span><span class="curtain l"></span><span class="curtain r"></span><span class="sill"></span></div>`;
 }
 function myShelfHTML() {
-  const mine = S.mine.slice().sort((a, b) => a.ts - b.ts), r = rng("spines");
+  const fin = books().filter(b => inLibraryOf(b, "You")).map(b => ({ id: null, href: "#b-" + encodeURIComponent(b.key), title: b.title, genre: storyOf(b.story).genre, ts: b.ts }));
+  const mine = S.mine.map(m => ({ ...m, href: "#s-" + m.id })).concat(fin).sort((a, b) => a.ts - b.ts), r = rng("spines");
   const slots = Math.max(16, Math.ceil((mine.length + 2) / 8) * 8);
-  let books = mine.map(m => `<a class="spine" href="#s-${m.id}" title="${esc(m.title)} · ${esc(m.genre)}" style="background:${GENRE_INK[m.genre] || "#5a3b26"};height:${(82 + r() * 16).toFixed(0)}%"><span>${esc(m.title)}</span></a>`).join("");
-  for (let i = mine.length; i < slots; i++) books += `<span class="slot${i === mine.length ? " next" : ""}">${i === mine.length ? "<em>your next book</em>" : ""}</span>`;
-  const rows = []; const items = books.match(/<(a|span) class="(spine|slot)[\s\S]*?<\/\1>/g) || [];
+  let spines = mine.map(m => `<a class="spine" href="${m.href}" title="${esc(m.title)} · ${esc(m.genre)}" style="background:${GENRE_INK[m.genre] || "#5a3b26"};height:${(82 + r() * 16).toFixed(0)}%"><span>${esc(m.title)}</span></a>`).join("");
+  for (let i = mine.length; i < slots; i++) spines += `<span class="slot${i === mine.length ? " next" : ""}">${i === mine.length ? "<em>your next book</em>" : ""}</span>`;
+  const rows = []; const items = spines.match(/<(a|span) class="(spine|slot)[\s\S]*?<\/\1>/g) || [];
   for (let i = 0; i < items.length; i += 8) rows.push(`<div class="myshelf-row">${items.slice(i, i + 8).join("")}</div>`);
-  return `<div class="myshelf"><p class="plaque">${mine.length ? `Your shelf · ${mine.length} published` : "Your shelf · every story you publish becomes a book here"}</p>${rows.join("")}</div>`;
+  return `<div class="myshelf"><p class="plaque">${mine.length ? `Your shelf · ${S.mine.length} published · ${fin.length} finished` : "Your shelf · every story you publish becomes a book here"}</p>${rows.join("")}</div>`;
 }
 function renderNew(stage) {
   cur = null; onScreen = [];
@@ -783,7 +815,8 @@ const AUTHORS = {
   fitzgerald: { name: "F. Scott Fitzgerald", life: "1896–1940", hair: "brown", style: "side", collar: "suit" },
   barrie: { name: "J. M. Barrie", life: "1860–1937", hair: "dark", style: "side", stache: 2, collar: "suit" },
   grahame: { name: "Kenneth Grahame", life: "1859–1932", hair: "gray", style: "side", stache: 2, collar: "suit" },
-  baum: { name: "L. Frank Baum", life: "1856–1919", hair: "dark", style: "receding", stache: 2, collar: "suit" }
+  baum: { name: "L. Frank Baum", life: "1856–1919", hair: "dark", style: "receding", stache: 2, collar: "suit" },
+  borges: { name: "Jorge Luis Borges", life: "1899–1986", hair: "gray", style: "side", collar: "suit" }
 };
 function portraitSVG(id) {
   const p = AUTHORS[id] || {}, h = HAIR[p.hair] || HAIR.brown, skin = "#ecd6b3", coat = "#3a2d22", shirt = "#f6eedf", line = "#3a2a1c";
@@ -1067,6 +1100,145 @@ const Music = (() => {
   return { wire };
 })();
 
+// ---------- how stories end ----------
+// 1. Closing bell: an ending line that reaches END_VOTES is printed as a book, and its writers are paid.
+// 2. Maturity: at MATURE_LINES lines or the end of its term, the most-voted path becomes the official edition.
+// 3. Out of print: a week with no reading, writing or buying delists a story until someone revives it.
+const closedAt = l => (S.closed && S.closed[l.key] && S.closed[l.key].ts) || l.ts;
+const lineById = (id, key) => allLines(id).find(l => l.key === key);
+function pathTo(id, key) { const out = []; let l = lineById(id, key); while (l) { out.unshift(l); l = l.parent ? lineById(id, l.parent) : null; } return out; }
+function topPath(id) { const out = []; let p = null, kids; while ((kids = childrenOf(id, p)).length) { out.push(kids[0]); p = kids[0].key; if (kids[0].end) break; } return out; }
+function maturesAt(id) {
+  const s = storyOf(id); if (!s) return Infinity;
+  if (s.own) return s.ts + 14 * DAY;
+  if (s.daily) return created(id) + 7 * DAY;
+  return LISTED + (STORIES.findIndex(x => x.id === id) * 2 + TERM_DAYS) * DAY;
+}
+const matured = id => !!(S.matured && S.matured[id]);
+const dueToMature = id => !matured(id) && (Date.now() >= maturesAt(id) || allLines(id).length >= MATURE_LINES);
+const shortDate = t => new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+function maturityText(id) {
+  if (matured(id)) return `Matured on ${shortDate(S.matured[id].ts)}. Its most-voted path was printed as the official edition.`;
+  if (outOfPrint(id)) return `Out of print. Nobody has read, written or bought here in over ${OOP_DAYS} days.`;
+  const n = allLines(id).length, days = Math.ceil((maturesAt(id) - Date.now()) / DAY);
+  return `Matures on ${shortDate(maturesAt(id))} (in ${days} day${days === 1 ? "" : "s"}) or at ${MATURE_LINES} lines, whichever comes first. ${n} of ${MATURE_LINES} lines so far. Stories with no activity for ${OOP_DAYS} days go out of print.`;
+}
+function statusChip(id) {
+  const ends = books().filter(b => b.story === id).length;
+  const e = ends ? `<span class="chip gold">${ends} finished book${ends === 1 ? "" : "s"}</span>` : "";
+  if (matured(id)) return e + '<span class="chip gold">Matured</span>';
+  return e + (fading(id) ? '<span class="chip dn">Fading · quiet for days</span>' : '<span class="chip up">Active</span>');
+}
+function storyBanner(id) {
+  if (matured(id)) { const m = S.matured[id]; return `<div class="banner gold"><b>Matured.</b> This story reached the end of its term on ${shortDate(m.ts)}. Its most-voted path is the official edition. <a href="#b-${encodeURIComponent(m.book)}">Read it in the Library →</a></div>`; }
+  if (outOfPrint(id)) return `<div class="banner dn"><b>Out of print.</b> Nobody has read, written or bought here in over ${OOP_DAYS} days, so it was delisted from the market. Revive it for ${REVIVE} tokens to put it back on sale. <button class="btn" type="button" data-revive="${id}">Revive · ${REVIVE} tokens</button></div>`;
+  return "";
+}
+function payBook(path) {
+  // dividend split among the writers on the path, by the number of lines each wrote; plus holder payouts to you
+  const writers = path.map(writerOf).filter(Boolean), share = DIVIDEND / Math.max(writers.length, 1);
+  for (const w of writers) pay(w, share);
+  const held = path.filter(l => S.owned[l.key] && !l.mine).length;
+  if (held) addTokens(held * HOLDER, true);
+  return { share, held, writers: new Set(writers).size };
+}
+function closingBell(id, key) {
+  S.closed[key] = { ts: Date.now() };
+  const path = pathTo(id, key), r = payBook(path);
+  store.save(); renderStory(id); renderHud(); ringBell();
+  const l = path[path.length - 1];
+  toast(`🔔 Closing bell! "${l.title || storyOf(id).title}" is printed into the Library. ${DIVIDEND} tokens paid to its ${r.writers} writer${r.writers === 1 ? "" : "s"}${r.held ? `, +${r.held * HOLDER} to you as a holder` : ""}.`);
+  bumpHud(false, r.held * HOLDER || null);
+}
+function processMaturity() {
+  for (const s of allStories()) if (dueToMature(s.id)) {
+    const path = topPath(s.id); if (!path.length) continue;
+    const tip = path[path.length - 1];
+    S.matured[s.id] = { ts: Date.now(), book: tip.end && tip.votes >= END_VOTES ? tip.key : "mat-" + s.id };
+    payBook(path); store.save();
+    toast(`"${s.title}" matured. Its most-voted path is now in the Library.`);
+  }
+}
+function revive(id) {
+  if (S.tokens < REVIVE) { toast(`Reviving costs ${REVIVE} tokens. Keep reading to earn them.`); bumpHud(true); return; }
+  addTokens(-REVIVE); S.revived[id] = Date.now(); store.save();
+  toast(`"${storyOf(id).title}" is back in print and on the market.`);
+  route();
+}
+function books() {
+  const out = [];
+  for (const s of allStories()) {
+    for (const l of allLines(s.id)) if (l.end && l.votes >= END_VOTES) out.push({ key: l.key, story: s.id, path: pathTo(s.id, l.key), title: l.title || s.title, how: "bell", ts: closedAt(l) });
+    const m = S.matured && S.matured[s.id];
+    if (m && m.book === "mat-" + s.id) { const path = topPath(s.id); out.push({ key: m.book, story: s.id, path, title: s.title, how: "matured", ts: m.ts }); }
+  }
+  return out.sort((a, b) => b.ts - a.ts);
+}
+const contributors = b => [...new Set(b.path.map(l => l.mine ? "You" : l.who || "Anonymous"))];
+const inLibraryOf = (b, who) => who === "You" ? b.path.some(l => l.mine) || !!mineStory(b.story) : b.path.some(l => !l.mine && l.who === who);
+function ringBell() {
+  try {
+    const c = new (window.AudioContext || window.webkitAudioContext)(), t = c.currentTime;
+    for (const [m, a, d] of [[1, .35, 2.8], [2.0, .18, 2], [2.76, .12, 1.6], [5.4, .06, 1], [8.9, .03, .6]]) {
+      const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 660 * m;
+      g.gain.setValueAtTime(a, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(c.destination); o.start(t); o.stop(t + d);
+      const o2 = c.createOscillator(), g2 = c.createGain(); o2.frequency.value = 660 * m; g2.gain.setValueAtTime(0.0001, t + .45); g2.gain.linearRampToValueAtTime(a * .8, t + .46); g2.gain.exponentialRampToValueAtTime(0.0001, t + .45 + d); o2.connect(g2).connect(c.destination); o2.start(t + .45); o2.stop(t + .5 + d);
+    }
+    setTimeout(() => c.close(), 4000);
+  } catch (e) {}
+}
+
+// ---------- the library ----------
+let libFilter = "All";
+function coverHTML(b) {
+  const s = storyOf(b.story), col = GENRE_INK[s.genre] || "#5a3b26", r = rng(b.key);
+  return `<a class="cover" href="#b-${encodeURIComponent(b.key)}" style="--cv:${col};--tilt:${(r() * 2 - 1).toFixed(2)}deg">
+    <span class="cv-band"></span>
+    <span class="cv-how">${b.how === "bell" ? "🔔 Closing bell" : "◆ Matured"}</span>
+    <strong>${esc(b.title)}</strong>
+    <em>from ${esc(s.title)}</em>
+    <span class="cv-foot">${b.path.length + 1} lines · ${contributors(b).length + (s.own ? 0 : 1)} authors<br>${shortDate(b.ts)}</span></a>`;
+}
+function renderLibrary(who) {
+  const all = books();
+  if (who) libFilter = who;
+  const f = libFilter, list = f === "All" ? all : all.filter(b => inLibraryOf(b, f));
+  const writers = [...new Set(all.flatMap(contributors))].filter(w => w !== "You").sort();
+  const oop = allStories().filter(s => outOfPrint(s.id));
+  $("#lib-box").innerHTML = `
+    <figure class="epigraph">${cameo("borges", "sm")}<div>
+      <blockquote lang="es">Yo, que me figuraba el Paraíso<br>bajo la especie de una biblioteca.</blockquote>
+      <p class="epi-tr">I, who always imagined Paradise<br>as a kind of library.</p>
+      <figcaption>Jorge Luis Borges, “Poema de los dones” (1960) · translation for this site</figcaption></div></figure>
+    <div class="filters lib-filters" role="group" aria-label="Whose library">
+      <button type="button" class="fchip" data-lib="All" aria-pressed="${f === "All"}">Every finished book · ${all.length}</button>
+      <button type="button" class="fchip" data-lib="You" aria-pressed="${f === "You"}">My library · ${all.filter(b => inLibraryOf(b, "You")).length}</button>
+      ${f !== "All" && f !== "You" ? `<button type="button" class="fchip" aria-pressed="true">${esc(f)}'s library · ${list.length}</button>` : ""}
+    </div>
+    ${list.length ? `<div class="shelf-grid">${list.map(coverHTML).join("")}</div>` : `<p class="empty">${f === "You" ? "Your library is empty. Write a line in a branch that gets finished, by the closing bell or at maturity, and the book lands here. Tip: buy into an ending that is one vote short and ring the bell yourself." : "No finished books yet."}</p>`}
+    <section class="lib-writers"><h2>Writers' libraries</h2><p>Every writer keeps a copy of each book they helped finish.</p>
+      <div class="filters">${writers.map(w => `<button type="button" class="fchip" data-lib="${esc(w)}" aria-pressed="${f === w}">${esc(w)} · ${all.filter(b => inLibraryOf(b, w)).length}</button>`).join("")}</div></section>
+    <section class="lib-oop"><h2>Out of print</h2><p>Stories nobody read, wrote in or bought for ${OOP_DAYS} days. Anyone can revive one for ${REVIVE} tokens and put it back on the market.</p>
+      ${oop.length ? `<div class="oop-list">${oop.map(s => `<div class="oop"><div><p class="genre">${esc(s.genre)}</p><h3>${esc(s.title)}</h3><p class="by">${esc(s.author)} · quiet for ${Math.floor((Date.now() - lastActive(s.id)) / DAY)} days</p></div><a class="linkish" href="#s-${s.id}">Read</a><button class="btn" type="button" data-revive="${s.id}">Revive · ${REVIVE}</button></div>`).join("")}</div>` : `<p class="empty">Nothing is out of print right now.</p>`}</section>`;
+}
+function renderBook(key) {
+  const b = books().find(x => x.key === key);
+  const el = $("#book");
+  if (!b) { el.innerHTML = `<p class="empty">That book isn't in the library. <a href="#library">Back to the library</a></p>`; return; }
+  const s = storyOf(b.story), who = contributors(b);
+  el.innerHTML = `<div class="edition">
+    <header class="ed-title"><p class="ed-k">A Writers Market edition · ${b.how === "bell" ? "closed by the closing bell" : "the official edition at maturity"} · ${shortDate(b.ts)}</p>
+      <h1>${esc(b.title)}</h1>
+      <p class="ed-sub">${b.title !== s.title ? `An ending of <em>${esc(s.title)}</em>, ` : ""}${s.own ? `a story by ${esc(s.author)}` : `opening from ${esc(s.author)}, <em>${esc(s.work)}</em> (${s.year})`}</p>
+      <p class="ed-by">Written by ${s.own ? "" : `${esc(s.author)}, `}${who.map(w => `<a href="#library-${encodeURIComponent(w)}">${esc(w)}</a>`).join(", ")}</p></header>
+    <div class="ed-text">
+      <p class="ed-open" style='${s.own ? lineStyle(s) : ""}'>${esc(s.text).replace(/\n/g, "<br>")}</p>
+      ${b.path.map(l => `<p style='${lineStyle(l)}'>${esc(l.text)}<span class="ed-who">${esc(l.mine ? "You" : l.who || "Anon.")}</span></p>`).join("")}
+      <p class="ed-end">❦ The End ❦</p></div>
+    <footer class="ed-foot"><p>${DIVIDEND} tokens were paid as a dividend, split among ${who.length} writer${who.length === 1 ? "" : "s"}. A copy sits in each of their libraries.</p>
+      <p class="actions"><a class="btn" href="#library">Back to the library</a><a class="btn ghost" href="#s-${s.id}">See the story's other branches</a></p></footer></div>`;
+}
+
 // ---------- tokens ----------
 function addTokens(n, quiet) { S.tokens = Math.max(0, Math.round((S.tokens + n) * 1000) / 1000); store.save(); renderHud(); if (n && !quiet) bumpHud(n < 0, n); }
 // save on the way out too, so nothing earned is ever lost
@@ -1094,6 +1266,8 @@ document.addEventListener("click", e => {
   const r = e.target.closest("[data-replay]"); if (r) { replay(r.dataset.replay); return; }
   const b = e.target.closest("[data-buy]"); if (b) { buy(b.dataset.buy); return; }
   const c = e.target.closest("[data-cut]"); if (c) { cut(+c.dataset.cut); return; }
+  const rv = e.target.closest("[data-revive]"); if (rv) { revive(rv.dataset.revive); return; }
+  const lb = e.target.closest("[data-lib]"); if (lb) { libFilter = lb.dataset.lib; renderLibrary(); return; }
   const o = e.target.closest("[data-open]"); if (o) { openDraft(o.dataset.open); return; }
   const d = e.target.closest("[data-del]");
   if (d) { if (d.dataset.armed) { S.drafts = S.drafts.filter(x => x.id !== d.dataset.del); store.save(); renderDrafts(); toast("Draft deleted."); } else { d.dataset.armed = 1; d.textContent = "Click again to delete"; } }
@@ -1124,10 +1298,11 @@ setInterval(() => {
 setInterval(() => { renderTicker(); if (!$("#view-market").hidden) renderMarket(); }, 30000);
 
 // ---------- routing ----------
-const VIEWS = ["market", "story", "new", "drafts", "game", "trivia", "rules", "why"];
+const VIEWS = ["market", "library", "book", "story", "new", "drafts", "game", "trivia", "rules", "why"];
 function route() {
   const h = location.hash.slice(1) || "market";
-  const view = h.startsWith("s-") ? "story" : VIEWS.includes(h) ? h : "market";
+  processMaturity();
+  const view = h.startsWith("s-") ? "story" : h.startsWith("b-") ? "book" : h.startsWith("library") ? "library" : VIEWS.includes(h) ? h : "market";
   for (const v of VIEWS) $("#view-" + v).hidden = v !== view;
   if (view !== "new") $("#new-slot").innerHTML = "";      // only one writing desk on the page at a time
   if (view !== "story") $("#story").innerHTML = "";
@@ -1139,6 +1314,8 @@ function route() {
   if (view === "drafts") renderDrafts();
   if (view === "game") renderGame();
   if (view === "trivia") renderTrivia();
+  if (view === "library") renderLibrary(h.startsWith("library-") ? decodeURIComponent(h.slice(8)) : null);
+  if (view === "book") renderBook(decodeURIComponent(h.slice(2)));
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", route);
@@ -1153,7 +1330,7 @@ $("#reset").addEventListener("click", () => {
 
 function renderStatus() {
   const el = $("#mkt-status"); if (!el) return;
-  const ids = allStories().map(s => s.id), iv = ids.reduce((a, id) => a + price(id), 0);
+  const ids = inPrint().map(s => s.id), iv = ids.reduce((a, id) => a + price(id), 0);
   const ups = ids.filter(id => change(id) >= 0).length;
   el.innerHTML = `<span class="live"><i></i>Market open</span><span>Reading never closes</span><span>WMX Composite <b>${fmt(iv)}</b></span><span>Advancers <b class="up">${ups}</b> · Decliners <b class="dn">${ids.length - ups}</b></span><span class="clock">${new Date().toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" })}</span>`;
 }

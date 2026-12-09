@@ -16,6 +16,8 @@ Every story on the site trades like a stock. Visitors read to earn tokens, spend
 - **Writer trivia.** Eight questions a day, each about a different author, shown with an illustrated portrait. Right answers pay 3 tokens, three in a row pay 5 more, and a perfect round wins a line pass.
 - **Word game.** Fill a blank with the most surprising adjective that still fits, rated for sense and creativity.
 - **Music.** Piano, rain and fireplace sounds, composed live in the browser with the Web Audio API (no audio files), mixed from the Music button.
+- **How stories end.** A writer can mark a line as the ending. When readers give it 3 votes, the *closing bell* rings: the branch is printed as a finished book and its writers split a 30-token dividend. Every story also has a *term* (12 lines or a set date); at maturity its most-voted path becomes the official edition. A story with no activity for 7 days goes *out of print* until someone revives it for 20 tokens.
+- **The Library.** Every finished book, printed as a clean edition with its writers credited, plus each writer's own library (every contributor keeps a copy) and the out-of-print shelf. It opens with an epigraph from Jorge Luis Borges's "Poema de los dones" (1960), quoted briefly with attribution; the English translation was written for this site.
 - **Quiet stories fade.** Stories nobody reads or writes in lose value and grey out.
 
 ## Sources

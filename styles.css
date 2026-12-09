@@ -633,3 +633,61 @@ textarea,input[type=text],input:not([type]),#w-who,#w-title{background:#0b1830;c
 @media(max-width:820px){.of-day{grid-template-columns:1fr}}
 @media(max-width:520px){.od-body{flex-direction:column}.od-body .cameo{width:72px}}
 .daily{margin-bottom:16px}
+
+/* ---------- endings ---------- */
+.chip.gold{color:var(--gold2);margin-right:6px}
+.opt.ending{border-color:var(--gold)!important;background:linear-gradient(180deg,rgba(217,173,79,.12),transparent)}
+.end-tag{grid-column:1/-1;margin:0 0 6px;font:700 12px "Libre Franklin",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold2)}
+.end-tag a{color:var(--gold2)}
+.endbox{display:flex!important;gap:10px;align-items:flex-start;margin:14px 0;padding:12px 14px;border:1px dashed var(--gold);border-radius:8px;font-size:15px;line-height:1.45;cursor:pointer}
+.endbox input{margin-top:4px;accent-color:var(--gold);width:18px;height:18px;flex:none}
+.the-end{margin:26px 0;padding:24px;border:1px solid var(--gold);border-radius:8px;text-align:center;background:linear-gradient(180deg,rgba(217,173,79,.1),transparent)}
+.the-end .orn{font:600 26px "Cormorant Garamond",serif;color:var(--gold2);margin:0 0 6px;letter-spacing:.08em}
+.the-end .actions{justify-content:center}
+.banner{margin:16px 0;padding:14px 18px;border-radius:8px;font-size:16px;line-height:1.5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.banner.gold{border:1px solid var(--gold);background:rgba(217,173,79,.1)}.banner.gold a{color:var(--gold2)}
+.banner.dn{border:1px solid var(--dn);background:rgba(255,84,104,.08)}
+
+/* ---------- library ---------- */
+#lib-box{margin-top:22px}
+.shelf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:26px 22px;margin:22px 0 10px;padding:26px 22px 34px;border-radius:8px;background:linear-gradient(180deg,#0f1f3b,#0b1830);border:1px solid #213a62;box-shadow:inset 0 -14px 0 #1b2d4d}
+.cover{position:relative;display:flex;flex-direction:column;gap:8px;aspect-ratio:2/3;padding:22px 16px 16px 24px;border-radius:3px 8px 8px 3px;text-decoration:none;color:#f6eedf;background:linear-gradient(90deg,rgba(0,0,0,.35) 0 9px,rgba(255,255,255,.08) 9px 11px,transparent 11px),linear-gradient(160deg,color-mix(in srgb,var(--cv) 100%,#fff 12%),var(--cv));box-shadow:0 18px 26px -14px rgba(0,0,0,.9),inset 0 0 0 1px rgba(255,255,255,.07);transform:rotate(var(--tilt));transition:transform .2s,box-shadow .2s}
+.cover:hover{transform:rotate(0) translateY(-6px);box-shadow:0 26px 34px -14px rgba(0,0,0,.95),0 0 0 1px var(--gold)}
+.cv-band{position:absolute;left:24px;right:16px;top:12px;height:2px;background:var(--gold2);opacity:.7}
+.cv-how{font:700 10px "Libre Franklin",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2);margin-top:4px}
+.cover strong{font:600 22px/1.1 "Cormorant Garamond",serif}
+.cover em{font:italic 15px "EB Garamond",serif;opacity:.8}
+.cv-foot{margin-top:auto;font:500 11px/1.5 "Libre Franklin",sans-serif;opacity:.75;border-top:1px solid rgba(255,255,255,.2);padding-top:8px}
+.lib-writers,.lib-oop{margin-top:40px;border-top:2px solid var(--gold);padding-top:14px}
+.lib-writers h2,.lib-oop h2{font:700 18px "Libre Franklin",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold2)}
+.lib-writers>p,.lib-oop>p{color:var(--mute);margin:6px 0 14px;font-size:16px}
+.lib-filters{margin-bottom:4px}
+.oop-list{display:grid;gap:12px}
+.oop{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:14px 18px;border:1px dashed #3a5480;border-radius:6px;background:#0c182d}
+.oop>div{flex:1;min-width:200px;opacity:.7}.oop h3{font-size:22px}.oop .by{margin:2px 0 0;font:500 13px "Libre Franklin",sans-serif;color:var(--mute)}
+.oop .linkish{color:var(--gold2)}
+
+/* ---------- a finished book: printed edition ---------- */
+.edition{max-width:760px;margin:16px auto 30px;padding:clamp(28px,6vw,64px) clamp(22px,6vw,72px);background:#f7f0e2;color:#2a2118;border-radius:4px;box-shadow:0 40px 80px -30px rgba(0,0,0,.9),0 0 0 1px #d6c8ae;
+  --c-ink:#2a2118;--c-care:#b8321a;--c-pen:#2147c9;--c-moss:#2f6b3a;--c-plum:#7a2f6b}
+.ed-title{text-align:center;border-bottom:1px solid #d6c8ae;padding-bottom:26px;margin-bottom:30px}
+.ed-k{margin:0 0 18px;font:600 11px "Libre Franklin",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8a6f4e}
+.edition h1{font-size:clamp(38px,6vw,58px);color:#2a2118}
+.ed-sub{margin:12px 0 0;font-style:italic;color:#6e604c;font-size:18px}
+.ed-by{margin:16px 0 0;font:500 14px "Libre Franklin",sans-serif;color:#6e604c}
+.ed-by a{color:#7a2b22}
+.ed-text p{position:relative;margin:0 0 1em;font-size:20px;line-height:1.7;text-indent:1.6em}
+.ed-text .ed-open{text-indent:0}
+.ed-text .ed-open::first-letter{float:left;font:600 3.4em/.8 "Cormorant Garamond",serif;margin:.08em .08em 0 0;color:#7a2b22}
+.ed-who{position:absolute;right:calc(100% + 14px);top:.45em;font:500 11px "Libre Franklin",sans-serif;color:#a08a6a;white-space:nowrap;text-indent:0}
+.ed-end{text-align:center;text-indent:0!important;margin-top:1.6em!important;font:600 20px "Cormorant Garamond",serif!important;letter-spacing:.12em;color:#7a2b22}
+.ed-foot{margin-top:30px;padding-top:20px;border-top:1px solid #d6c8ae;text-align:center;color:#6e604c;font-size:16px}
+.ed-foot .actions{justify-content:center}
+.ed-foot .btn{background:#2a2118;color:#f7f0e2}.ed-foot .btn.ghost{background:transparent;color:#2a2118;border-color:#cdbb98}
+@media(max-width:900px){.ed-who{position:static;display:block;margin-top:2px}}
+/* Borges epigraph */
+.epigraph{display:flex;align-items:center;gap:24px;margin:0 0 26px;padding:24px 28px;border-radius:8px;border:1px solid #26406b;background:radial-gradient(600px 200px at 0% 50%,rgba(217,173,79,.14),transparent),linear-gradient(160deg,#16305a,#0e1d37)}
+.epigraph blockquote{margin:0;font:italic 500 clamp(24px,3vw,34px)/1.25 "Cormorant Garamond",serif;color:#f3f6fb}
+.epi-tr{margin:10px 0 0;font:italic 18px/1.4 "EB Garamond",serif;color:#a9b7cf}
+.epigraph figcaption{margin-top:12px;font:600 12px "Libre Franklin",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold2)}
+@media(max-width:600px){.epigraph{flex-direction:column;align-items:flex-start;padding:18px}.epigraph .cameo{width:70px}}
