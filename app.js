@@ -479,20 +479,79 @@ function replay(key) {
 // ---------- publish your own story ----------
 function renderNew() {
   cur = null; onScreen = [];
-  $("#new-slot").innerHTML = `<form class="desk" id="newform" autocomplete="off">
-    <label for="w-title">Title</label><input id="w-title" maxlength="60" placeholder="Name your story">
-    <label for="w-genre">Genre</label><select id="w-genre">${GENRES.map(g => `<option>${g}</option>`).join("")}</select>
-    ${styler()}
-    <label for="w-text">The opening, written by hand. Pasting is refused.</label>
-    <textarea id="w-text" spellcheck="true" style="min-height:200px"></textarea>
-    ${liveHTML("starting value")}
-    <label for="w-who">Your name as the author</label>
-    <input id="w-who" maxlength="24" placeholder="Anonymous">
-    <p class="actions"><button class="btn" id="w-go" type="submit" disabled>Publish for ${PUBLISH} tokens</button><button class="btn ghost" id="w-save" type="button" disabled>Save draft</button></p>
+  const pending = S.drafts.find(d => d.id === S.openDraft && d.kind === "story");
+  $("#new-slot").innerHTML = `
+  <div class="studio${pending ? " open" : ""}" id="studio">
+    <div class="wall">
+      <div class="shelves" aria-hidden="true">${shelves()}</div>
+      <div class="sign"><h1>Publish your own story</h1>
+        <p>Write an opening by hand and put it on the market for ${PUBLISH} tokens. In your own story you follow any branch for free, write as much as you want, and earn ${AUTHOR_RATE.toFixed(2)} tokens for every minute someone reads it.</p></div>
+    </div>
+    <div class="glow" aria-hidden="true"></div>
+    <div class="desktop">
+    <svg class="lamp" viewBox="0 0 220 260" aria-hidden="true">
+      <defs><linearGradient id="brass" x1="0" x2="1"><stop offset="0" stop-color="#8a6326"/><stop offset=".5" stop-color="#e0b25a"/><stop offset="1" stop-color="#8a6326"/></linearGradient>
+      <linearGradient id="shade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2e5a3f"/><stop offset="1" stop-color="#173826"/></linearGradient></defs>
+      <ellipse cx="80" cy="246" rx="62" ry="12" fill="#2b1a0f" opacity=".5"/>
+      <rect x="30" y="226" width="100" height="18" rx="9" fill="url(#brass)"/>
+      <path d="M78 228 L92 120 L150 70" stroke="url(#brass)" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="92" cy="120" r="8" fill="url(#brass)"/>
+      <path d="M118 40 Q150 20 196 60 L176 96 Q150 70 104 74 Z" fill="url(#shade)"/>
+      <path d="M104 74 Q150 70 176 96" stroke="#e0b25a" stroke-width="4" fill="none"/>
+      <ellipse cx="140" cy="88" rx="22" ry="7" fill="#ffe2a8" transform="rotate(28 140 88)"/>
+    </svg>
+      <div class="props" aria-hidden="true"><span class="cup"></span><span class="pen"></span><span class="paper"></span></div>
+      <button type="button" class="nb-closed" id="nb-open" aria-label="Open the notebook to see your stories and start writing">
+        <span class="nb-band"></span><span class="nb-label"><em>My Stories</em><small>${S.mine.length} published · ${S.drafts.filter(d => d.kind === "story").length} in drafts</small></span>
+      </button>
+      <p class="nb-hint" id="nb-hint">Tap the notebook to open it</p>
+      <div class="nb-spread" id="nb-spread"></div>
+    </div>
+  </div>`;
+  $("#nb-open").addEventListener("click", openNotebook);
+  if (pending) openNotebook();
+}
+function shelves() {
+  const r = rng("shelves"), cols = ["#7a2b22", "#2f4a35", "#27344a", "#a8742a", "#4e2a44", "#d8c7a3", "#5a3b26", "#8d4a2f", "#3d5a5c"];
+  let out = "";
+  for (let row = 0; row < 3; row++) {
+    let books = "";
+    for (let i = 0; i < 40; i++) {
+      const w = 14 + r() * 20, h = 62 + r() * 34, c = cols[Math.floor(r() * cols.length)], lean = r() < 0.06 ? (r() < 0.5 ? -9 : 9) : 0;
+      books += `<i style="width:${w.toFixed(0)}px;height:${h.toFixed(0)}px;background:${c};${lean ? `transform:rotate(${lean}deg);` : ""}"></i>`;
+      if (r() < 0.05) books += `<b></b>`;
+    }
+    out += `<div class="shelf">${books}</div>`;
+  }
+  return out;
+}
+function openNotebook() {
+  const studio = $("#studio"); studio.classList.add("open");
+  const mine = S.mine.slice().sort((a, b) => b.ts - a.ts), ds = S.drafts.filter(d => d.kind === "story").sort((a, b) => b.ts - a.ts);
+  $("#nb-spread").innerHTML = `<form class="spread" id="newform" autocomplete="off">
+    <div class="page left">
+      <button type="button" class="nb-close" id="nb-close">Close notebook</button>
+      <h2>Your stories</h2>
+      ${mine.length ? `<ul class="nb-list">${mine.map(m => `<li><a href="#s-${m.id}"><b>${esc(m.title)}</b><span>${esc(m.genre)} · ${fmt(price(m.id))} · ${allLines(m.id).length} lines</span></a></li>`).join("")}</ul>` : `<p class="nb-empty">Nothing published yet. Your first story starts on the next page.</p>`}
+      ${ds.length ? `<h3>Drafts</h3><ul class="nb-list">${ds.map(d => `<li><button type="button" data-open="${d.id}"><b>${esc(d.title || "Untitled")}</b><span>${esc(d.genre || "")} · saved ${ago(d.ts)}</span></button></li>`).join("")}</ul>` : ""}
+      <h2 class="nb-new">A new story</h2>
+      <label for="w-title">Title</label><input id="w-title" maxlength="60" placeholder="Name your story">
+      <label for="w-genre">Genre</label><select id="w-genre">${GENRES.map(g => `<option>${g}</option>`).join("")}</select>
+      ${styler()}
+      <label for="w-who">Your name as the author</label><input id="w-who" maxlength="24" placeholder="Anonymous">
+    </div>
+    <div class="page right">
+      <label for="w-text" class="nb-write">Write the opening here, by hand. Pasting is refused.</label>
+      <textarea id="w-text" spellcheck="true" placeholder="Once…"></textarea>
+      ${liveHTML("starting value")}
+      <p class="actions"><button class="btn" id="w-go" type="submit" disabled>Publish for ${PUBLISH} tokens</button><button class="btn ghost" id="w-save" type="button" disabled>Save draft</button></p>
+    </div>
   </form>`;
   const f = $("#newform");
   $("#w-title", f).addEventListener("input", liveUpdate);
+  $("#nb-close").addEventListener("click", () => { draft = null; S.openDraft = null; store.save(); renderNew(); });
   wireDesk(f, publishStory);
+  setTimeout(() => window.scrollTo({ top: $("#nb-spread").getBoundingClientRect().top + scrollY - 20, behavior: "smooth" }), 60);
 }
 function publishStory() {
   const ta = $("#w-text"); if (!draft || !checks(ta.value).every(c => c[1])) return;
