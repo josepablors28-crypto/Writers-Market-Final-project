@@ -239,7 +239,7 @@ function renderTicker() {
   $("#ticker").innerHTML = items + items;
 }
 function renderMarket() {
-  renderDaily();
+  renderDaily(); renderOfDay();
   const chips = ["All", "Daily line", ...GENRES, "Reader-published"];
   $("#filters").innerHTML = chips.map(g => `<button type="button" class="fchip" data-genre="${esc(g)}" aria-pressed="${filter === g}">${esc(g)}</button>`).join("");
   let list = allStories().filter(s => filter === "All" || (filter === "Reader-published" ? s.own : s.genre === filter));
@@ -852,6 +852,58 @@ function portraitSVG(id) {
   </svg>`;
 }
 const cameo = (id, size = "") => `<figure class="cameo ${size}">${portraitSVG(id)}<img src="img/authors/${id}.jpg" alt="Portrait of ${esc((AUTHORS[id] || {}).name || "")}" loading="lazy" onerror="this.remove()"></figure>`;
+
+// ---------- book and quote of the day ----------
+const BOOKS = [
+  { t: "A Christmas Carol", a: "dickens", y: 1843, list: null, b: "A miser gets three visits in one night and wakes up a different man. Short enough for a single December evening." },
+  { t: "Frankenstein", a: "shelley", y: 1818, b: "Written by an eighteen-year-old, it invented science fiction's oldest question: what do we owe the things we make?" },
+  { t: "Pride and Prejudice", a: "austen", y: 1813, list: "truth", b: "Two proud people misjudge each other for three hundred pages. Austen's dialogue is still sharper than most of what's written today." },
+  { t: "Moby-Dick", a: "melville", y: 1851, list: "ishmael", b: "A whaling voyage that keeps turning into a book about everything else. Skip the chapters you want to; Melville would understand." },
+  { t: "Jane Eyre", a: "bronte", y: 1847, b: "An orphan governess who refuses, again and again, to be less than she is. Told in one of fiction's great first-person voices." },
+  { t: "Alice's Adventures in Wonderland", a: "carroll", y: 1865, list: "alice", b: "Nonsense written by a mathematician, so every joke follows its own strict logic. Better read aloud." },
+  { t: "The Time Machine", a: "wells", y: 1895, b: "A short novel that travels 800,000 years ahead to ask where our own society is heading. You can finish it in an afternoon." },
+  { t: "Gitanjali", a: "tagore", y: 1912, list: "where", b: "Song-poems of devotion and wonder that won the Nobel Prize. Read one a day, slowly." },
+  { t: "Leaves of Grass", a: "whitman", y: 1855, list: "grass", b: "Whitman's lifelong book, revised for almost forty years. Open it anywhere and read one section out loud." },
+  { t: "Adventures of Huckleberry Finn", a: "twain", y: 1884, b: "A boy and an escaped enslaved man on a raft down the Mississippi. Funny, uncomfortable and still argued over." },
+  { t: "The Hound of the Baskervilles", a: "doyle", y: 1902, list: "holmes", b: "Holmes's most famous case: a family curse, a foggy moor and a very large dog. The perfect first Holmes." },
+  { t: "The Great Gatsby", a: "fitzgerald", y: 1925, b: "A short, glittering novel about wanting something so badly that you rebuild your whole life around it." },
+  { t: "Mrs Dalloway", a: "woolf", y: 1925, list: "errand", b: "One June day in London, told from inside people's heads. A good book for learning to notice." },
+  { t: "Don Quixote", a: "cervantes", y: 1605, b: "A man reads so many books he decides to become a knight. Four centuries later, it's still the novel about what reading does to us." },
+  { t: "The Wind in the Willows", a: "grahame", y: 1908, b: "Mole, Rat, Badger and the reckless Toad. A book about friendship and home that adults love as much as children." },
+  { t: "Anna Karenina", a: "tolstoy", y: 1878, b: "Two love stories that run side by side, one ending in ruin and one in a quiet kind of happiness. Long, and worth every page." }
+];
+const QUOTES = [
+  { q: "I am no bird; and no net ensnares me: I am a free human being with an independent will.", a: "bronte", w: "Jane Eyre" },
+  { q: "It is not down in any map; true places never are.", a: "melville", w: "Moby-Dick" },
+  { q: "Do I contradict myself? Very well then I contradict myself, (I am large, I contain multitudes.)", a: "whitman", w: "Song of Myself" },
+  { q: "There is no charm equal to tenderness of heart.", a: "austen", w: "Emma" },
+  { q: "Tell all the truth but tell it slant —", a: "dickinson", w: "Poem 1263" },
+  { q: "Beware; for I am fearless, and therefore powerful.", a: "shelley", w: "Frankenstein" },
+  { q: "Why, sometimes I've believed as many as six impossible things before breakfast.", a: "carroll", w: "Through the Looking-Glass" },
+  { q: "Courage is resistance to fear, mastery of fear—not absence of fear.", a: "twain", w: "Pudd'nhead Wilson" },
+  { q: "Let me not pray to be sheltered from dangers but to be fearless in facing them.", a: "tagore", w: "Fruit-Gathering" },
+  { q: "Lock up your libraries if you like; but there is no gate, no lock, no bolt that you can set upon the freedom of my mind.", a: "woolf", w: "A Room of One's Own" },
+  { q: "We know what we are, but know not what we may be.", a: "shakespeare", w: "Hamlet" },
+  { q: "All that we see or seem / Is but a dream within a dream.", a: "poe", w: "A Dream Within a Dream" },
+  { q: "Cultivo una rosa blanca / en junio como en enero.", tr: "I grow a white rose / in June as in January.", a: "marti", w: "Versos sencillos" },
+  { q: "So we beat on, boats against the current, borne back ceaselessly into the past.", a: "fitzgerald", w: "The Great Gatsby" },
+  { q: "To die will be an awfully big adventure.", a: "barrie", w: "Peter Pan" },
+  { q: "Isn't it pretty to think so?", a: "hemingway", w: "The Sun Also Rises" },
+  { q: "No one is useless in this world who lightens the burden of it for any one else.", a: "dickens", w: "Our Mutual Friend" }
+];
+function renderOfDay() {
+  const n = dayNum(dayKey());
+  const bk = BOOKS[(n * 5 + 3) % BOOKS.length], qt = QUOTES[(n * 7 + 1) % QUOTES.length];
+  const ba = AUTHORS[bk.a], qa = AUTHORS[qt.a], st = bk.list && storyOf(bk.list);
+  $("#of-day").innerHTML = `
+    <article class="od od-book"><p class="od-k">Book of the day</p>
+      <div class="od-body">${cameo(bk.a, "sm")}<div><h3>${esc(bk.t)}</h3><p class="od-by">${esc(ba.name)} · ${bk.y}</p><p>${esc(bk.b)}</p>
+        <p class="od-links"><a href="https://www.gutenberg.org/ebooks/search/?query=${encodeURIComponent(bk.t)}" target="_blank" rel="noopener">Read it free on Project Gutenberg ↗</a>${st ? `<a href="#s-${st.id}">Trade it on the market: <b class="sym">${esc(sym(st))}</b> ${fmt(price(st.id))}</a>` : ""}</p></div></div></article>
+    <article class="od od-quote"><p class="od-k">Quote of the day</p>
+      <blockquote>${esc(qt.q)}</blockquote>${qt.tr ? `<p class="od-tr">${esc(qt.tr)}</p>` : ""}
+      <div class="od-foot">${cameo(qt.a, "xs")}<p><b>${esc(qa.name)}</b><span><em>${esc(qt.w)}</em></span></p><button type="button" class="linkish" id="od-copy">Copy quote</button></div></article>`;
+  $("#od-copy").addEventListener("click", () => { const t = `“${qt.q}” — ${qa.name}, ${qt.w}`; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("Quote copied. Share it with someone."), () => toast(t)); });
+}
 
 // ---------- writer trivia ----------
 const TRIVIA_REWARD = 3, TRIVIA_PER_DAY = 8;

@@ -12,6 +12,7 @@ Every story on the site trades like a stock. Visitors read to earn tokens, spend
 - **Write by hand.** Pasting and dropping text are refused. Every keystroke, pause and deletion is recorded, and anyone can replay how a line was written.
 - **Effort pays.** Writing time, revisions and pauses earn tokens back. Text that appears all at once earns nothing.
 - **The daily first line.** Each day a new listing opens from a famous public-domain first line (Dickens, Tolstoy, Brontë, Twain, Cervantes, Fitzgerald and more). Your first line written there earns a 15-token bonus.
+- **Book and quote of the day.** A public-domain book recommendation (with a free Project Gutenberg link, and a link to its listing when it trades on the market) and a quote from a classic writer, both changing every day.
 - **Writer trivia.** Eight questions a day, each about a different author, shown with an illustrated portrait. Right answers pay 3 tokens, three in a row pay 5 more, and a perfect round wins a line pass.
 - **Word game.** Fill a blank with the most surprising adjective that still fits, rated for sense and creativity.
 - **Music.** Piano, rain and fireplace sounds, composed live in the browser with the Web Audio API (no audio files), mixed from the Music button.
