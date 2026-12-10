@@ -1267,7 +1267,7 @@ setInterval(() => {
 setInterval(() => { renderTicker(); if (!$("#view-market").hidden) renderMarket(); }, 30000);
 
 // ---------- routing ----------
-const VIEWS = ["market", "library", "book", "story", "new", "drafts", "game", "trivia", "rules", "why"];
+const VIEWS = ["market", "library", "book", "story", "new", "drafts", "game", "trivia", "rules"];
 function route() {
   const h = location.hash.slice(1) || "market";
   processMaturity();

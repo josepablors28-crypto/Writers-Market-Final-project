@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@400;500;600&family=Caveat:wght@500;700&family=Courier+Prime&family=IBM+Plex+Mono:wght@400;500;600;700&family=Libre+Franklin:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=26">
+<link rel="stylesheet" href="styles.css?v=27">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -33,7 +33,6 @@
     <a href="#game" data-nav="game">Word game</a>
     <a href="#trivia" data-nav="trivia">Writer trivia</a>
     <a href="#rules" data-nav="rules">How it trades</a>
-    <a href="#why" data-nav="why">Why</a>
   </nav>
 </header>
 
@@ -188,53 +187,30 @@
   <!-- RULES -->
   <section class="view" id="view-rules" hidden>
     <div class="prose">
-      <h1>How the market trades</h1>
-      <p class="lede">Words are only worth what it cost a person to make them. These rules make that cost visible.</p>
+      <h1>How it trades</h1>
       <ol class="rules">
-        <li><strong>Reading earns tokens.</strong> Every 10 seconds of active reading earns one token. Active means you are scrolling, moving or typing on a story page. Leaving the tab open earns nothing. Your balance is always in the corner.</li>
-        <li><strong>Stories branch.</strong> After each line, different writers may have continued in different directions. Each continuation shows its votes. Filter the market by genre and sort it however you like.</li>
-        <li><strong>Buy a continuation to follow it.</strong> Buying costs 5 tokens, and those 5 tokens go to the line's writer. It also gives the line your vote and adds it to your path. You can cut your path back at any point and choose a different branch.</li>
-        <li><strong>Then write what comes next.</strong> Your line continues from the end of your path. Choose its font and color, and save it as a draft if you aren't finished.</li>
-        <li><strong>Writers get paid by readers.</strong> Every writer whose words are on the page earns 0.10 tokens for each minute someone actively reads them.</li>
-        <li><strong>Write by hand.</strong> Pasting and dropping text are refused. Every keystroke, pause and deletion is kept, and anyone can replay how a line was written.</li>
-        <li><strong>Effort pays.</strong> The more time, revisions and pauses in your writing, the more tokens you earn back. Text that appears all at once earns nothing.</li>
-        <li><strong>Play the word game.</strong> Fill in the blank in a sentence with a word that fits and surprises. Good words earn tokens, and great ones earn line passes that buy a continuation for free.</li>
-        <li><strong>Continue the daily first line.</strong> Each day the market opens a new listing from a famous first line, from Dickens to Cervantes. Your first line written there earns a 15-token bonus.</li>
-        <li><strong>Play writer trivia.</strong> Eight questions a day about the authors. Each right answer pays 3 tokens, every three in a row pays 5 more, and a perfect round wins a line pass.</li>
-        <li><strong>Publish your own story for 100 tokens.</strong> Once it's yours, you can follow any branch in it for free and write in it as much as you want.</li>
-        <li><strong>End a story.</strong> Mark your line as the ending. When readers give an ending 3 votes, the closing bell rings: the branch is printed as a finished book in the Library, its writers split a 30-token dividend, and you earn 3 tokens for every line you bought in it.</li>
-        <li><strong>Stories mature.</strong> Every story has a term: 12 lines, or a set date (three weeks for a classic, two weeks for a reader's story, one week for a daily line). At maturity, its most-voted path becomes the official edition and trading stops.</li>
-        <li><strong>Out of print.</strong> A story with no reading, writing or buying for 7 days is delisted. Anyone can revive it for 20 tokens.</li>
-        <li><strong>Everyone keeps a copy.</strong> Each finished book goes into the library of every writer who contributed to it.</li>
-        <li><strong>Quiet stories fade.</strong> A story nobody reads, buys into or writes in loses value and greys out.</li>
+        <li><strong>Read to earn.</strong> 1 token per 10 seconds of active reading.</li>
+        <li><strong>Buy a line.</strong> 5 tokens to its writer. It joins your path and gets your vote.</li>
+        <li><strong>Write what comes next.</strong> By hand: no pasting. More effort, more tokens.</li>
+        <li><strong>Writers get paid.</strong> 0.10 tokens per minute someone reads their words.</li>
+        <li><strong>Earn more.</strong> Daily first line (+15), word game, writer trivia (+3 per answer).</li>
+        <li><strong>Publish your own story.</strong> 100 tokens.</li>
+        <li><strong>Endings.</strong> 3 votes on an ending ring the closing bell: the book goes to the Library and its writers split 30 tokens.</li>
+        <li><strong>Maturity and fading.</strong> Stories close at 12 lines or their term date. A week with no activity puts a story out of print (revive for 20).</li>
       </ol>
       <h2 id="prices">How prices are set</h2>
-      <p>A story's price is rebuilt from its record every time you look. Nothing moves at random: a price only changes when someone reads, writes or buys, or when a story goes quiet.</p>
       <ul class="formula">
-        <li><span>Every story starts at</span><b>100</b></li>
-        <li><span>Each line written, by how it was written (time up to 60s, revisions, pauses)</span><b>+4 to +54</b></li>
-        <li><span>Each vote a line receives (every purchase is a vote)</span><b>+1.5</b></li>
-        <li><span>Each minute of active reading</span><b>+3</b></li>
-        <li><span>Each finished book printed from its branches</span><b>+20</b></li>
-        <li><span>Each day a story stays quiet, after the first</span><b>−3 (up to −30)</b></li>
+        <li><span>Starting price</span><b>100</b></li>
+        <li><span>Each line written, by effort</span><b>+4 to +54</b></li>
+        <li><span>Each vote</span><b>+1.5</b></li>
+        <li><span>Each minute read</span><b>+3</b></li>
+        <li><span>Each finished book</span><b>+20</b></li>
+        <li><span>Each quiet day</span><b>−3</b></li>
       </ul>
-      <p>The <strong>market index</strong> is the sum of every story's price, including stories readers publish. The ▲ or ▼ beside a price is its change over the last 7 days.</p>
-      <p class="note">Everything is stored only in this browser. The sample lines already on the market were written for this project and are marked as samples.</p>
+      <p class="note">The index is the sum of every story's price. Data is saved in this browser only.</p>
     </div>
   </section>
 
-  <!-- WHY -->
-  <section class="view" id="view-why" hidden>
-    <div class="prose">
-      <h1>Why an exchange of reading and writing</h1>
-      <p class="lede">The early internet was imagined as a commons. Today it is mostly an attention market. Writers Market keeps the market, but changes what it trades.</p>
-      <p>In 1962, J.C.R. Licklider described a "Galactic Network": "a globally interconnected set of computers through which everyone could quickly access data and programs from any site." The Internet Society's history calls the internet "a medium for collaboration and interaction between individuals and their computers without regard for geographic location."</p>
-      <p>That medium now measures us in clicks, views and seconds of distraction. And with AI, words themselves have become effortless, which makes them cheap.</p>
-      <p>Writers Market asks visitors to value one thing: <strong>the act of writing itself</strong>. It restores the cost of a word. That cost is attention, time and craft. Each story grows from a passage that people have kept alive for a century or more, because readers kept choosing to spend attention on it. Adding a line means joining that chain.</p>
-      <p>What should a visitor feel? Slowed down. What should they notice? The hesitations and deletions inside a single sentence. What should they do? Write one honest line. What should they undo? The habit of letting something else write for them.</p>
-      <p class="note">Sources: <a href="https://www.internetsociety.org/internet/history-internet/brief-history-internet/">Internet Society, A Brief History of the Internet</a>. Passages are from public-domain editions; see each story's source link.</p>
-    </div>
-  </section>
 </main>
 
 <footer class="foot">
@@ -262,6 +238,6 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=20"></script>
+<script src="app.js?v=21"></script>
 </body>
 </html>
